@@ -68,6 +68,12 @@ export function Portfolio() {
     void document.startViewTransition(set).ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.5,0,.15,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {})
   }
   const show = useCallback((piece: Piece, card: HTMLElement) => setOpen({ piece, card }), []), close = useCallback(() => setOpen(null), [])
+  // The page is drawn after the browser looks for the #part of a link, so go there once it exists.
+  useEffect(() => {
+    const id = location.hash.slice(1), el = id && document.getElementById(id); if (!el) return
+    if (projects.some((p) => p.id === id)) setRow(id)
+    el.scrollIntoView({ block: el.tagName === 'SECTION' ? 'start' : 'center', behavior: 'instant' })
+  }, [])
   const jump = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); setRow(id); $(`#${id}`).scrollIntoView({ block: 'center' }); $(`#${id} button`).focus({ preventScroll: true }) }
 
   const it = (id: string, text: string) => <a href={`#${id}`} onClick={jump(id)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') become(id) }} onPointerLeave={() => become(base.current)} onFocus={() => become(id)} onBlur={() => become(base.current)}>{text}</a>
