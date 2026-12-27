@@ -1,0 +1,13 @@
+.fb{position:relative;display:block;width:300px;height:92px;padding:0;border:0;border-radius:26px;background:none;color:transparent;font:650 27px/1 'Mona Sans Variable',system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.fb::before{content:'';position:absolute;inset:0;border-radius:inherit}
+.fb[data-act='1']::before{inset:-62px -10px;border-radius:90px}
+.fb[data-act='3']{cursor:grab;touch-action:pan-y}
+.fb[data-act='3']:active{cursor:grabbing}
+.fb[data-act='3']::before{inset:-134px -30px;border-radius:50%}
+.fb,.fb:focus,.fb:focus-visible{outline:none}
+.fb[data-ring]::before{outline:2px solid #1a1a19;outline-offset:6px} /* only after the Tab key, round whatever the button is now */
+.fb[data-act='2']::before{inset:-190px max(-210px,calc(150px - 50vw)) -270px;border-radius:120px}
+.fb canvas{position:fixed;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
+.fb[data-gl=false]{background:#0d1a4d;color:#dfe8ff}
+.fb[data-gl=false] canvas{display:none}
+.fb-word{position:relative}

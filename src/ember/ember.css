@@ -1,0 +1,12 @@
+* { box-sizing: border-box; margin: 0 }
+html, body, #root { height: 100% }
+body { background: #ffffff; overflow: hidden; -webkit-tap-highlight-color: transparent }
+.ember { position: fixed; inset: 0; min-height: 0 }
+.ember canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+.ember canvas[hidden] { display: none }
+.ember-tube, .ember-key { position: absolute; border-radius: 999px; background: none; border: 0; padding: 0; outline: 0 solid transparent; outline-offset: 5px }
+.ember-tube { touch-action: pan-y; cursor: grab }
+.ember-tube[data-held] { cursor: grabbing }
+.ember-key { cursor: pointer; touch-action: manipulation }
+.ember-tube:focus-visible, .ember-key:focus-visible { outline: 2px solid #ffe3bd }
+.ember-plain { position: absolute; inset: 0; display: grid; place-content: center; color: #33262a; font: 500 18px 'Mona Sans Variable', sans-serif }

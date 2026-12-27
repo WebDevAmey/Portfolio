@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{margin:0;background:#e9e8e4;font-family:'Mona Sans Variable',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{min-height:100dvh;display:grid;place-items:center;align-content:center;gap:96px;padding:100px 12px 12px}
+.demo{border:0;background:none;font:inherit;font-size:14px;color:#5b5950;padding:15px;cursor:pointer}
+.hd{position:relative;width:236px;height:60px;color:#1a1916;user-select:none;-webkit-user-select:none}
+.hd canvas{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.hd-shade{position:absolute;inset:0;border-radius:30px;background:rgb(74 62 24/.34);filter:blur(9px);pointer-events:none}
+.hd-can{position:absolute;z-index:3;left:50%;top:50%;width:64px;height:84px;margin:-44px 0 0 -32px;transform-origin:50% 52%;pointer-events:none;will-change:transform}
+.hd-front{z-index:4}
+.hd-can svg{display:block;width:100%;height:100%;overflow:visible}
+.hd-main{position:absolute;z-index:5;inset:0;border:0;padding:0 0 0 34px;border-radius:30px;background:none;color:transparent;font:inherit;font-size:18px;font-weight:600;cursor:pointer;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.hd-main:disabled{pointer-events:none}
+.hd-main:focus-visible{outline:3px solid #1a1916;outline-offset:4px}
+[data-held=true] .hd-main:focus-visible{outline-color:transparent}
+.hd-gone{position:absolute;z-index:6;left:78px;right:0;top:8px;height:44px;display:flex;align-items:center;gap:6px;opacity:0;font-size:17px;font-weight:500;pointer-events:none}
+.hd-gone button{height:44px;padding:0 12px;border:0;border-radius:22px;background:none;color:inherit;font:inherit;font-weight:650;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+[data-phase=gone] .hd-gone button{pointer-events:auto}
+.hd-gone button:active{transform:scale(.96)}.hd-gone button:focus-visible{outline:3px solid #1a1916;outline-offset:-1px}
+.hd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* without WebGL it is a plain button that fills */
+[data-gl=false] .hd-main{color:#1a1916;z-index:2;background:linear-gradient(90deg,#d99f13 50%,#ffcb33 50%) 100% 0/200% 100%;transition:background-position .2s}
+[data-gl=false][data-held=true] .hd-main{background-position:0 0;transition:background-position var(--hold) linear}
+[data-gl=false][data-phase=gone] .hd-main{opacity:0}

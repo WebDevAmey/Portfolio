@@ -1,0 +1,12 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f3f3f0;font-family:'Mona Sans Variable',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{min-height:100dvh;overflow-x:clip;display:grid;place-content:center;padding:72px 0}
+.set{display:grid;grid-template-columns:repeat(2,320px);grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:72px 80px}
+.gb{position:relative;display:block;width:320px;height:72px;padding:0;border:0;border-radius:36px;background:none;color:transparent;font:inherit;font-size:27px;font-weight:650;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline-offset:5px}
+.gb:active{cursor:grabbing}
+.gb[data-kind=cord]{touch-action:none}
+.gb[data-kind=cord]::after{content:'';position:absolute;left:246px;top:60px;width:44px;height:52px} /* the bead can be grabbed too */
+.gb:focus-visible{outline:3px solid #17181a}
+.gb canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.gb[data-gl=false]{background:#17181a;color:#fff}
+@media (max-width:780px){.set{grid-template-columns:320px;grid-template-rows:none;grid-auto-flow:row}}
