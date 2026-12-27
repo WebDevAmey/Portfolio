@@ -1,0 +1,54 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/projects",
+      "destination": "/#work",
+      "permanent": false
+    },
+    {
+      "source": "/projects/mission-planner",
+      "destination": "/#flight-deck",
+      "permanent": false
+    },
+    {
+      "source": "/projects/:slug(hoveraui|textlab|ovrt)",
+      "destination": "/#:slug",
+      "permanent": false
+    },
+    {
+      "source": "/projects/:slug",
+      "destination": "/#work",
+      "permanent": false
+    },
+    {
+      "source": "/contact",
+      "destination": "/#end",
+      "permanent": false
+    },
+    {
+      "source": "/experience",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/highlights",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/pull-requests",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/blogs/:slug*",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
+}
