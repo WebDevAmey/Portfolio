@@ -1,0 +1,10 @@
+/* Every colour keeps the page pure white by day and pure black by night. `--vivid` is the full-strength colour, for lines and shapes. `--silk` is the nearest shade that still reads as text at 4.6:1. */
+:root[data-tone=tomato] { --string: #ff3126 } :root[data-tone=tomato][data-silk=match] { --vivid: #ff3126; --reel: #ff3126; --silk: #e00104 } :root[data-tone=tomato][data-silk=match][data-theme=dark] { --silk: #ff3428 }
+:root[data-tone=mango] { --string: #ff8800 } :root[data-tone=mango][data-silk=match] { --vivid: #ff8800; --reel: #ff8800; --silk: #ab5901 } :root[data-tone=mango][data-silk=match][data-theme=dark] { --silk: #ff8800 }
+:root[data-tone=lemon] { --string: #ffd60a } :root[data-tone=lemon][data-silk=match] { --vivid: #ffd60a; --reel: #ffd60a; --silk: #996302 } :root[data-tone=lemon][data-silk=match][data-theme=dark] { --silk: #ffd60a }
+:root[data-tone=basil] { --string: #16c746 } :root[data-tone=basil][data-silk=match] { --vivid: #16c746; --reel: #16c746; --silk: #028128 } :root[data-tone=basil][data-silk=match][data-theme=dark] { --silk: #16c746 }
+:root[data-tone=mint] { --string: #00d1c4 } :root[data-tone=mint][data-silk=match] { --vivid: #00d1c4; --reel: #00d1c4; --silk: #027c74 } :root[data-tone=mint][data-silk=match][data-theme=dark] { --silk: #00d1c4 }
+:root[data-tone=sky] { --string: #0a84ff } :root[data-tone=sky][data-silk=match] { --vivid: #0a84ff; --reel: #0a84ff; --silk: #036dd7 } :root[data-tone=sky][data-silk=match][data-theme=dark] { --silk: #0a84ff }
+:root[data-tone=grape] { --string: #8b3dff } :root[data-tone=grape][data-silk=match] { --vivid: #8b3dff; --reel: #8b3dff; --silk: #8a3cfe } :root[data-tone=grape][data-silk=match][data-theme=dark] { --silk: #9a68fe }
+:root[data-tone=berry] { --string: #ff2d92 } :root[data-tone=berry][data-silk=match] { --vivid: #ff2d92; --reel: #ff2d92; --silk: #d70277 } :root[data-tone=berry][data-silk=match][data-theme=dark] { --silk: #ff2d92 }
+:root[data-tone][data-silk=match] { --blue: var(--silk); --pink: var(--silk); --orange: var(--silk) }
