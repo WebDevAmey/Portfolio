@@ -1,0 +1,63 @@
+:root { --ink: #ededee; --soft: #96969a; --line: rgb(255 255 255 / .07); --card: #171717; --new: #52c794; --bad: #f26a5f; --out: cubic-bezier(.23, 1, .32, 1); color-scheme: dark }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html { background: #070707; -webkit-text-size-adjust: 100% }
+body { font: 450 14px/20px 'Mona Sans Variable', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; min-height: 100dvh; display: grid; place-items: center }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+:focus-visible { outline: 2px solid var(--new); outline-offset: 3px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.defs { position: absolute; width: 0; height: 0 }
+.swap { position: relative; display: inline-block; white-space: nowrap } .swap > span { display: inline-block }
+main { width: min(560px, 100vw - 24px); padding: 24px 0; display: grid; justify-items: center; gap: 20px }
+
+.card { width: 100%; background: #171717; border: 1px solid transparent; border-radius: 28px; padding: 24px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06), inset 0 1px 0 rgb(255 255 255 / .05), 0 30px 60px -30px #000 }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px }
+h1 { font-size: 15px; line-height: 20px; font-weight: 560 }
+.status { display: flex; align-items: center; gap: 8px; color: var(--soft); transition: color .25s }
+.card[data-phase=live] .status, .card[data-phase=checking] .status, .card[data-phase=moving] .status { color: var(--new) } .card[data-phase=back] .status { color: var(--bad) }
+/* Two needles make every status mark. */
+.mark { position: relative; width: 16px; height: 16px } .mark i { position: absolute; left: 2px; top: 7px; width: 12px; height: 2px; border-radius: 1px; background: currentColor; transition: transform .4s var(--out) }
+.mark i:first-child { transform: translateY(-2.5px) } .mark i:last-child { transform: translateY(2.5px) }
+[data-phase=moving] .mark i:first-child, [data-phase=checking] .mark i:first-child { transform: translateX(-3px) rotate(-70deg) } [data-phase=moving] .mark i:last-child, [data-phase=checking] .mark i:last-child { transform: translateX(3px) rotate(-70deg) }
+[data-phase=paused] .mark i:first-child { transform: translateX(-3px) rotate(-90deg) } [data-phase=paused] .mark i:last-child { transform: translateX(3px) rotate(-90deg) }
+[data-phase=live] .mark i:first-child { transform: translate(-4px, 2px) rotate(45deg) scaleX(.5) } [data-phase=live] .mark i:last-child { transform: translate(2px, 0) rotate(-52deg) }
+[data-phase=back] .mark i:first-child { transform: rotate(45deg) } [data-phase=back] .mark i:last-child { transform: rotate(-45deg) }
+
+.num { display: flex }
+/* Under a finger the number must be exact, so the wheels step aside. */
+.big { position: relative } .big[data-held=true] .num { opacity: 0 } .now { position: absolute; left: 0; top: 0 } .now .slot { transition: none }
+.roll { display: inline-flex; font-size: 48px; line-height: 54px; font-weight: 500; font-stretch: 106%; margin-left: -2px; -webkit-mask: linear-gradient(#0000 2%, #000 16% 84%, #0000 98%); mask: linear-gradient(#0000 2%, #000 16% 84%, #0000 98%) }
+.slot { position: relative; height: 54px; overflow: hidden; width: .64em; transition: width .35s var(--out), opacity .2s }
+.slot[data-one=true] { width: .42em } .slot[data-kind=sign] { width: .92em } .slot[data-kind=off] { width: 0; opacity: 0 }
+.slot b { position: absolute; inset: 0; font-weight: inherit; text-align: center } .slot:not([data-kind=digit]) .wheel { opacity: 0 }
+.wheel { position: absolute; inset: 0 0 auto; display: block; will-change: transform } .wheel i { display: block; margin: 0 -.2em; height: 54px; font-style: normal; text-align: center }
+
+.top { display: flex; align-items: center; gap: 14px; margin-top: 12px } .who { flex: none } .who span { color: var(--soft) }
+.errors { flex: 1; min-width: 0; max-width: 190px; margin-left: auto } .errors p { color: var(--soft); display: flex; justify-content: space-between } .errors b { color: var(--ink); font-weight: 500; transition: color .25s } .errors b[data-high=true] { color: var(--bad) } .errors canvas { display: block; width: 100%; height: 30px; margin-top: 4px }
+
+.scene { position: relative; margin: 14px -24px 0; padding: 0 24px; border-block: 1px solid var(--line); touch-action: pan-y; user-select: none; -webkit-user-select: none } .scene > canvas { display: block; width: 100%; height: 252px }
+.scene[data-over=screen], .scene[data-over=parcel] { cursor: pointer }
+.checks { position: absolute; left: 24px; bottom: 14px; display: flex; gap: 14px; list-style: none; font-size: 13px; line-height: 18px; pointer-events: none }
+.checks li { color: var(--soft); transition: color .25s } .checks li::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 1px; background: repeating-conic-gradient(currentColor 0 25%, #0000 0 50%) 0 0 / 4px 4px }
+.checks li[data-state=on] { color: var(--ink) } .checks li[data-state=done] { color: var(--new) } .checks li[data-state=done]::before { background: currentColor }
+
+.rail { position: relative; height: 28px; margin-top: 12px; border-radius: 8px; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none } .rail canvas { display: block; width: 100%; height: 28px }
+.thumb { position: absolute; top: 5px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 3px var(--card); transition: scale .2s var(--out) } .rail:active .thumb { scale: 1.25 1.15 }
+
+.stages { list-style: none; margin: 6px -10px 0 }
+.stages button { display: grid; grid-template-columns: 12px 1fr 44px 112px 72px; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border-radius: 10px; text-align: left; color: var(--soft); --tone: #77777b; transition: background-color .2s, transform .16s var(--out) }
+.stages button:active { transform: scale(.985) } .stages b { font-weight: 500; color: var(--soft); transition: color .25s } .stages button:not([data-tone=off]) b { color: var(--ink) }
+.pct, .sum, .word { text-align: right; white-space: nowrap } .word { color: var(--tone); transition: color .25s } .stages [data-tone=off] .word { color: var(--soft) }
+.stages [data-stage='0'] { --tone: #9d8ef6 } .stages [data-stage='1'] { --tone: #5bb1ee } .stages [data-stage='2'] { --tone: #dc78b0 } .stages [data-stage='3'] { --tone: #e08a48 } .stages [data-tone=good] { --tone: var(--new) } .stages [data-tone=bad] { --tone: var(--bad) }
+.cell { position: relative; width: 12px; height: 12px; border-radius: 2px; overflow: hidden; background: repeating-conic-gradient(var(--tone) 0 25%, #0000 0 50%) 0 0 / 4px 4px } .cell i { position: absolute; inset: 0; background: var(--tone); transform-origin: bottom }
+
+footer { display: flex; gap: 8px; margin-top: 14px }
+footer button { height: 44px; border-radius: 14px; font-weight: 540; transition: transform .16s var(--out), background-color .2s, color .2s, opacity .2s } footer button:active:not([aria-disabled=true]) { transform: scale(.97) }
+.go { flex: 1; background: var(--ink); color: #171717 } .undo { flex: none; padding: 0 18px; background: rgb(255 255 255 / .07) }
+footer [aria-disabled=true] { cursor: default } .go[aria-disabled=true] { background: rgb(255 255 255 / .07); color: var(--soft) } .undo[aria-disabled=true] { color: #6f6f73 }
+.demo { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; color: var(--soft); transition: color .2s }
+.demo i { position: relative; width: 32px; height: 20px; border-radius: 10px; background: #363638; transition: background-color .2s } .demo i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 7px; background: #fff; transition: transform .25s var(--out) }
+.demo[aria-checked=true] { color: var(--ink) } .demo[aria-checked=true] i { background: #e0483a } .demo[aria-checked=true] i::after { transform: translateX(12px) }
+@media (hover: hover) { .stages button:hover { background: rgb(255 255 255 / .05) } .demo:hover { color: var(--ink) } .go:hover:not([aria-disabled=true]) { background: #fff } .undo:hover:not([aria-disabled=true]) { background: rgb(255 255 255 / .12) } }
+@media (max-width: 480px) { .card { padding: 20px 18px } .top { gap: 10px } .roll { font-size: 38px } .errors p { font-size: 13px } .scene { margin-inline: -18px; padding: 0 18px } .checks { left: 18px; flex-direction: column; gap: 0; font-size: 12px } .stages button { grid-template-columns: 12px 1fr 38px 66px } .sum { display: none } }
+@media (prefers-reduced-motion: reduce) { .mark i, .thumb, .demo i::after, .slot, footer button, .stages button { transition-duration: 0s } }
+@media (forced-colors: active) { .thumb, .mark i { background: CanvasText } .go, .undo { border: 1px solid ButtonText } }

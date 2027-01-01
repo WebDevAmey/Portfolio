@@ -79,8 +79,27 @@ footer p[data-warn=true]{color:#ffb26b}
 .ten{display:flex;gap:4px}.ten i{width:5px;height:5px;border-radius:50%;background:#fff;animation:out .35s both var(--ease)}
 @keyframes out{to{opacity:.18;scale:.6}}
 :is(.views button,.again,.pick,.name,.back,.clear,.go):focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:12px}
-@media (hover:hover){.views button:hover,.again:hover,.clear:hover{color:#fff}.back:hover{background:#ffffff0f}.again:hover svg{rotate:60deg}.go:hover{background:#ffffff29}.go[data-has=true]:hover{background:#e9edf3}}
-@media (max-width:640px){
+/* The game */
+.bat{position:absolute;left:0;top:0;border-radius:4px;background:#fff;box-shadow:0 0 14px #ffffff80,0 0 2px #fff;opacity:0;pointer-events:none;z-index:2;will-change:transform}
+.pad{position:absolute;inset:-14px;border-radius:14px;outline:0;cursor:none;touch-action:none}
+.card[data-phase=playing]{touch-action:none}
+.card[data-phase=playing] .tank{cursor:none}
+.card[data-phase=playing] .grip{transition:none;pointer-events:none}
+.axis,.list{transition:opacity .26s,translate .4s var(--ease)}
+[data-away=true]{opacity:0;translate:0 10px;pointer-events:none;transition-duration:.16s,.3s}
+.card[data-phase=playing] .views{opacity:.35}.views{transition:opacity .2s}
+.play{height:44px;padding:0 14px 0 10px;border-radius:12px;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;color:#dfe4ec;transition:color .15s,background-color .15s}
+.play:active,.clear:active{scale:.97!important}
+.mark{fill:currentColor;overflow:visible}
+@keyframes rally{0%,100%{translate:0 0}22%{translate:3.6px 2px}58%{translate:-3.4px -2.4px}}
+.grip output small{display:inline-block;margin-left:7px;font-size:12px;font-weight:520;color:#5b6472;animation:slip .2s var(--ease)}
+@keyframes slip{from{opacity:0;transform:translateX(-5px)}}
+.play:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pad:focus-visible+.bat{outline:2px solid #ffffff8c;outline-offset:4px}
+.card{outline:0}
+@media (hover:hover){.play:hover{color:#fff;background:#ffffff14}.play:hover .ball{animation:rally .9s linear infinite}
+.views button:hover,.again:hover,.clear:hover{color:#fff}.back:hover{background:#ffffff0f}.again:hover svg{rotate:60deg}.go:hover{background:#ffffff29}.go[data-has=true]:hover{background:#e9edf3}}
+@media (max-width:640px){.tank{margin-bottom:0!important}.card[data-phase=playing] :is(.axis,.list){display:none}
 .card{padding:22px 18px 16px;border-radius:24px}header{flex-direction:column}h1{font-size:40px}.tools{width:100%}.views{flex:1}.views button{flex:1;padding:0}.well{margin-top:42px}
 .list{height:auto;min-height:412px}.rows{grid-template-columns:1fr}footer{flex-wrap:wrap;margin:10px -18px 0;padding:14px 18px 0;justify-content:flex-end}footer p{flex:1 0 100%;min-height:40px}.go{flex:1}.back{grid-column:auto}}
-@media (prefers-reduced-motion:reduce){.dg b,.grip i,.glyph circle,.again svg{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.dg b,.grip i,.glyph circle,.again svg,.mark .ball,.grip output small{transition:none!important;animation:none!important}}

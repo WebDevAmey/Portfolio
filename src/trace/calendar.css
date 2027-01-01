@@ -1,0 +1,23 @@
+.cal{--calink:#16181b;--calsoft:#5a6068;box-sizing:border-box;width:324px;padding:12px 14px 14px;border:1px solid transparent;border-radius:20px;background:#fbfcfc;background-clip:padding-box;box-shadow:0 0 0 1px #16181b0f,0 2px 6px #1a202712,0 24px 48px -16px #1a202759;color:var(--calink);font-size:15px;line-height:20px;font-weight:450;font-stretch:100%;letter-spacing:0;white-space:nowrap;transform-origin:var(--from,40px 0);pointer-events:auto;user-select:none;-webkit-user-select:none}
+.cal button{outline:0}
+.cal-top{display:flex;align-items:center;height:40px;margin-right:-8px}
+.cal-top h2{flex:1;margin:0 0 0 13px;font-size:15px;line-height:20px;font-weight:620;letter-spacing:0}.cal-top h2 span{display:block}.cal-top h2 span[data-way]{animation:cal-name .22s cubic-bezier(.23,1,.32,1)}
+@keyframes cal-name{from{opacity:0;translate:0 var(--calway)}}
+.cal-turn{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--calsoft);transition:background-color .16s,scale .16s cubic-bezier(.23,1,.32,1)}.cal-turn:active:not([aria-disabled=true]){scale:.94}.cal-turn[aria-disabled=true]{color:#b9bfc5;cursor:default}
+.cal-week{display:grid;grid-template-columns:repeat(7,42px);height:24px;font-size:12px;line-height:18px;color:var(--calsoft);text-align:center}
+.cal-view{position:relative;height:252px;margin:0 -14px;overflow:hidden;overflow:clip}
+.cal-view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cal-track{position:absolute;left:14px;top:0;will-change:transform}
+.cal-row{position:absolute;left:0;display:grid;grid-template-columns:repeat(7,42px);height:42px}
+.cal-day{position:relative;width:42px;height:42px;font-size:14px;line-height:20px;font-weight:540;text-align:center;touch-action:manipulation;transition:color .06s}
+.cal-day[data-out=true]{color:#5f666d;font-weight:450}.cal-day:disabled{color:#adb3b9;font-weight:450}
+.cal-day[data-on]{font-weight:640}.cal-day:is([data-on='0'],[data-on='1'],[data-on='2']){color:#fff}.cal-day:is([data-on='3'],[data-on='4']){color:#2a0f05}
+.cal-day[aria-pressed=true]{cursor:grab;touch-action:none}.cal-view[data-held=true] .cal-day{cursor:grabbing}
+.cal-view[data-held=false] .cal-day:focus-visible::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--calink)}
+.cal-foot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-left:13px}.cal-foot p{margin:0;font-size:14px;line-height:20px;color:var(--calsoft)}.cal-foot b{font-weight:600;color:var(--calink)}
+.cal-done{height:40px;padding:0 18px;border-radius:12px;background:var(--calink);color:#fff;font-size:14px;font-weight:600;transition:background-color .18s,scale .16s cubic-bezier(.23,1,.32,1)}.cal-done:active{scale:.97}
+.cal :is(.cal-turn,.cal-done):focus-visible{outline:2px solid var(--calink);outline-offset:2px}.cal .cal-turn:focus-visible{outline-offset:-2px}
+/* Without WebGL the days still get their colours, only the liquid is missing. */
+.cal-view[data-flat=true] .cal-day[data-on]{background:radial-gradient(circle,var(--calfill) 16.5px,#0000 17px)}.cal-day[data-on='0']{--calfill:#16181b}.cal-day[data-on='1']{--calfill:#571a1c}.cal-day[data-on='2']{--calfill:#a8371f}.cal-day[data-on='3']{--calfill:#de8049}.cal-day[data-on='4']{--calfill:#f0cba6}
+@media (hover:hover){.cal-turn:not([aria-disabled=true]):hover{background:#eff1f2;color:var(--calink)}.cal-done:hover{background:#2b2e33}}
+@media (prefers-reduced-motion:reduce){.cal *{animation:none!important;transition:none!important}}

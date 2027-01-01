@@ -1,0 +1,11 @@
+import { expect, test } from 'vitest'
+import { back, fresh, LIMIT, pause, place, start, step, type Release } from './release'
+const run = (r: Release, s: number) => { const seen: string[] = []; for (let i = 0; i < s * 60; i++) { step(r, 1 / 60); const k = `${r.phase}${r.phase === 'checking' ? r.share : ''}`; if (seen.at(-1) !== k) seen.push(k) } return seen }
+test('a healthy release is scanned, stops at every stage and reaches everyone', () => { const r = fresh(); start(r); expect(run(r, 40)).toEqual(['scanning', 'moving', 'checking5', 'moving', 'checking25', 'moving', 'checking50', 'moving', 'checking100', 'live']); expect(r.share).toBe(100); expect(r.safe).toBe(100) })
+test('nothing ships before the checks pass, even by hand', () => { const r = fresh(); place(r, 60); run(r, 3); expect(r.phase).toBe('scanning'); expect(r.share).toBe(0); run(r, 3); expect(r.phase).toBe('paused'); expect(r.share).toBe(60); expect(r.safe).toBe(0) })
+test('a bug sends everyone back, and the next try is scanned again', () => { const r = fresh(); start(r); run(r, 10); r.bug = true; run(r, 15); expect(r.phase).toBe('reverted'); expect(r.share).toBe(0); expect(r.safe).toBe(0); expect(r.scan).toBe(0); expect(r.bug).toBe(false); expect(r.errors).toBeLessThan(LIMIT) })
+test('a bug found once it is live still goes back', () => { const r = fresh(); place(r, 100); run(r, 9); expect(r.phase).toBe('live'); r.bug = true; run(r, 12); expect(r.phase).toBe('reverted') })
+test('a pause holds, and resuming goes to the next stage', () => { const r = fresh(); place(r, 37); run(r, 8); expect(r.phase).toBe('paused'); start(r); expect(r.goal).toBe(50); run(r, 0.3); pause(r); const s = r.share; run(r, 3); expect(r.share).toBe(s) })
+test('pausing a scan keeps the checks that passed', () => { const r = fresh(); start(r); run(r, 2); pause(r); expect(r.phase).toBe('ready'); const s = r.scan; run(r, 2); expect(r.scan).toBe(s); expect(s).toBeGreaterThan(1) })
+test('nothing is on the new version, so its bug hurts nobody', () => { const r = fresh(); r.bug = true; run(r, 10); expect(r.errors).toBeLessThan(LIMIT); expect(r.phase).toBe('ready') })
+test('going back by hand ends at zero', () => { const r = fresh(); place(r, 60); run(r, 6); back(r); run(r, 6); expect(r.phase).toBe('reverted'); expect(r.share).toBe(0) })

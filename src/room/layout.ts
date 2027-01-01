@@ -1,3 +1,4 @@
+import type { Wall } from './game'
 import { dots, type Group, type Item } from './model'
 /** Where every dot goes. Pure sums, no drawing. */
 export type Box = number[] // eight corners, x then y
@@ -49,3 +50,9 @@ function discs(gs: Group[], rest: Group[], s: Size): Layout {
   return { at, gap, boxes, labels, quiet, edge: 0, hit: (x, y) => [...boxes].find(([, b]) => inside(b, x, y))?.[0] ?? null }
 }
 export const place = (kind: 'block' | 'stacks' | 'discs', gs: Group[], rest: Group[], picked: string[], s: Size) => (kind === 'block' ? block(gs, picked, s) : kind === 'stacks' ? stacks(gs, s) : discs(gs, rest, s))
+/** The game's wall, turned on its side when the tank is narrow so the bat sits at the bottom. */
+export function stage(w: Wall, s: Size): Layout {
+  const p = s.w / s.cols, tall = w.cols !== s.cols, at = new Map<string, Float32Array>(), gap = new Map<string, number>()
+  for (const [id, a] of w.at) { const o = new Float32Array(a.length); for (let k = 0; k < a.length; k += 2) { const u = (a[k] + 0.5) * p, v = (a[k + 1] + 0.5) * p; o[k] = tall ? v : u; o[k + 1] = tall ? u : v } at.set(id, o); gap.set(id, p) }
+  return { at, gap, boxes: new Map(), quiet: new Set(), labels: [], edge: 0, hit: () => null }
+}
