@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Code } from './Code'
 import { GetEmail } from './GetEmail'
-import { built, email, links, pieces, playground, projects, tools, written, type Piece, type Project, type Row } from './content'
+import { built, email, groups, links, pieces, projects, tools, written, type Piece, type Project, type Row } from './content'
 import { Quote } from './Quote'
 import { go, link, part } from './router'
 import { Shelf } from './Shelf'
@@ -43,22 +43,23 @@ export function Work({ tug }: { tug: () => void }) {
   )
 }
 
-export function Ui({ onOpen }: { onOpen: (p: Piece, card: HTMLElement) => void }) {
+export function Ui() {
   // The picture you press grows into the live version on the next page.
   const lift = useCallback((photo: HTMLElement) => { photo.style.setProperty('view-transition-name', 'piece') }, [])
   return (
     <>
       <div className="col">
-        <div className="top"><Title>UI</Title><p>Everyday controls, rebuilt to see how good they can feel. Open one to play with it and take the code.</p></div>
+        <div className="top"><Title>UI</Title><p>Everyday controls, rebuilt to see how good they can feel. Open one to play with it and take the code, or find them all loose in the <a className="link" {...link('/playground')}>playground</a>.</p></div>
         <div className="string" aria-hidden="true" />
       </div>
       <Shelf onOpen={lift} />
       <div className="col">
-        <section aria-labelledby="all-h">
-          <h2 id="all-h" data-stop>All {pieces.length}</h2>
-          <ul className="rows">{pieces.map((p) => <li key={p.id}><a className="row" data-stop data-peek={p.id} {...link(`/ui/${p.id}`)}><b>{p.name}</b><small>{p.text}</small></a></li>)}</ul>
-          <p className="note after">Or see them all at once: <button className="link" onClick={(e) => onOpen(playground, e.currentTarget)}>walk the whole canvas</button>.</p>
-        </section>
+        {groups.map((g) => { const list = pieces.filter((p) => p.group === g), id = `g-${g.replace(' ', '-').toLowerCase()}`; return (
+          <section key={g} aria-labelledby={id}>
+            <h2 id={id} data-stop>{g}</h2>
+            <ul className="rows">{list.map((p) => <li key={p.id}><a className="row" data-stop data-peek={p.id} {...link(`/ui/${p.id}`)}><b>{p.name}</b><small>{p.text}</small></a></li>)}</ul>
+          </section>
+        ) })}
       </div>
     </>
   )

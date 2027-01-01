@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { shelf } from './content'
+import { pieces } from './content'
 import { link } from './router'
 
+const shelf = [0, 1].map((r) => pieces.filter((_, i) => i % 2 === r))
 const SPEED = 16 // px a second, slow enough to read a name as it goes by
 /** Two endless rows of components. They drift until you touch them, then they belong to your hand. */
 export function Shelf({ onOpen }: { onOpen: (photo: HTMLElement) => void }) {
@@ -27,7 +28,7 @@ export function Shelf({ onOpen }: { onOpen: (photo: HTMLElement) => void }) {
   }, [g])
   const drop = (e: React.PointerEvent) => { if (g.id !== e.pointerId) return; g.id = -1; delete box.current!.dataset.drag; if (performance.now() - g.t > 80 || matchMedia('(prefers-reduced-motion: reduce)').matches) g.v = 0; g.wake() }
   return (
-    <div className="shelf" ref={box} role="group" aria-label="Quest components"
+    <div className="shelf" ref={box} role="group" aria-label="Components"
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') g.over = true }} onPointerLeave={() => { g.over = false; g.wake() }}
       onPointerDown={(e) => { g.moved = false; if (e.button) return; g.aim = null; Object.assign(g, { id: e.pointerId, from: e.clientX - g.x, at: e.clientX, t: performance.now(), v: 0 }); g.wake() }}
       onPointerMove={(e) => {

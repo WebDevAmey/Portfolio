@@ -1,6 +1,6 @@
 import { ArrowsOutSimpleIcon, PlayIcon } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { playground, type Piece } from './content'
+import type { Piece } from './content'
 
 const wide = matchMedia('(min-width: 760px)')
 /** A component running for real. On a phone it shows its picture and opens over the whole screen, so it never fights the page for your scroll. */
@@ -16,7 +16,7 @@ export function Stage({ piece, onOpen }: { piece: Piece; onOpen: (p: Piece, card
       {live ? <iframe src={`/${piece.page}`} title={`${piece.name}, live`} style={{ width: `${100 / k}%`, height: `${100 / k}%`, transform: k < 1 ? `scale(${k})` : undefined }} onLoad={(e) => {
         const d = e.currentTarget.contentDocument; if (d && piece.css) { const s = d.createElement('style'); s.textContent = piece.css; d.head.append(s) } setTimeout(() => setReady(true), 420)
       }} /> : <button className="try" onClick={() => onOpen(piece, box.current!)}><span><PlayIcon weight="fill" />Try it</span></button>}
-      {live && piece.id !== playground.id && <button className="grow" onClick={() => onOpen(piece, box.current!)} aria-label={`Open ${piece.name} full size`} title="Full size"><ArrowsOutSimpleIcon /></button>}
+      {live && <button className="grow" onClick={() => onOpen(piece, box.current!)} aria-label={`Open ${piece.name} full size`} title="Full size"><ArrowsOutSimpleIcon /></button>}
     </div>
   )
 }

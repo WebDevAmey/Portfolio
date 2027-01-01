@@ -7,7 +7,7 @@ const tabs = ['Files', 'Ask your AI'] as const
 /** The real source of a component. Read it file by file, or copy one prompt that carries all of it. */
 export function Code({ piece }: { piece: Piece }) {
   const [src, setSrc] = useState<Source | null>(null), [failed, setFailed] = useState(false), [tab, setTab] = useState(0), [file, setFile] = useState(0), bar = useRef<HTMLDivElement>(null)
-  useEffect(() => { let on = true; setSrc(null); setFile(0); setFailed(false); source(piece.id).then((s) => { if (on) setSrc(s) }, () => { if (on) setFailed(true) }); return () => { on = false } }, [piece.id])
+  useEffect(() => { let on = true; setSrc(null); setFile(0); setFailed(false); source(piece).then((s) => { if (on) setSrc(s) }, () => { if (on) setFailed(true) }); return () => { on = false } }, [piece.id])
   // The pill slides to the tab you pick. Its first position is set without moving.
   useLayoutEffect(() => {
     const el = bar.current!, set = () => { const b = el.querySelector<HTMLElement>('[aria-selected=true]')!; el.style.setProperty('--x', `${b.offsetLeft}px`); el.style.setProperty('--w', `${b.offsetWidth}px`) }
@@ -15,7 +15,7 @@ export function Code({ piece }: { piece: Piece }) {
   }, [tab])
   const f = src?.files[file], parts = useMemo(() => (f ? paint(f.text.trimEnd()) : []), [f]), ask = useMemo(() => (src ? prompt(piece.name, piece.text, src) : ''), [src, piece])
   const keys = (e: React.KeyboardEvent) => { const to = { ArrowRight: 1 - tab, ArrowLeft: 1 - tab, Home: 0, End: 1 }[e.key]; if (to === undefined) return; e.preventDefault(); setTab(to); (e.currentTarget.children[to] as HTMLElement).focus() }
-  const repo = `${links.github}/Portfolio/tree/main/${folder(piece.id)}`
+  const repo = `${links.github}/Portfolio/tree/main/${folder(piece)}`
   return (
     <section className="code" aria-labelledby="code-h">
       <div className="bar">

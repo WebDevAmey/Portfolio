@@ -1,5 +1,3 @@
-import { pieces as wall, type Piece as Tile } from '../lab/pieces'
-
 export type Project = { id: string; name: string; kind: string; text: string; image: string; alt: string; site: string; source?: string }
 export const projects: Project[] = [
   { id: 'hoveraui', name: 'HoveraUI', kind: 'Component library', image: 'hoveraui', alt: 'The HoveraUI component gallery', site: 'https://hovera-ui.vercel.app', source: 'https://github.com/WebDevAmey/HoveraUI', text: 'A library of 66 React components, each finished down to its motion and keyboard behaviour. You copy the source, so it is yours to change.' },
@@ -9,21 +7,7 @@ export const projects: Project[] = [
   { id: 'ovrt', name: 'Ovrt', kind: 'Shopify assistant', image: 'ovrt', alt: 'The Ovrt landing page', site: 'https://ovrt.in', text: 'One AI that knows your Shopify store. It puts a number on abandoned checkouts, failed payments and refunds, and answers customers by email and WhatsApp.' },
 ]
 
-/** Everything on the Quest wall, plus two that live on their own pages. */
-export type Piece = Omit<Tile, 'x' | 'y' | 'tint'> & { text: string; image: string }
-const about: Record<string, string> = {
-  calendar: 'Plan your week, your team and your time off.', vinyl: 'Turn music on by moving the record across.', calibre: 'Set an alarm by turning the crown, or just type it.',
-  crumple: 'Hold the button and watch where it goes.', letter: 'Fold it, seal it and post it.', ember: 'A progress bar made of light. Stay for 100%.', stay: 'Book a room by dragging from arrival to departure.', quiet: 'Pull the blind to choose who can reach you.',
-  bloom: 'A focus timer. Every petal is five minutes.', till: 'Pay by card and tear off the receipt.', swipe: 'Six buttons, each with a gesture of its own.', brand: 'Six buttons made of the things they are about.', room: 'A storage cleaner where every dot is 400 MB.', coffee: 'Build a coffee and watch the cup fill.', share: 'Paste a list, choose access, send.', snooze: 'Drag a face to put its message to sleep.',
-}
-const extra: Piece[] = [
-  { id: 'split', name: 'Split', text: 'Share a bill by snapping a chocolate bar.', page: 'split.html', image: '/portfolio/split.webp', w: 760, h: 900 },
-  { id: 'morpho', name: 'Morpho', text: 'A soft button that breaks into butterflies.', page: 'morpho.html', image: '/portfolio/morpho.webp', w: 900, h: 700 },
-]
-const all: Record<string, Piece> = Object.fromEntries([...wall.map(({ id, name, page, css, w, h }) => ({ id, name, page, css, w, h, text: about[id] ?? '', image: `/lab/${id}.webp` })), ...extra].map((p) => [p.id, p]))
-export const shelf = [['calibre', 'calendar', 'vinyl', 'letter', 'till', 'morpho', 'crumple', 'room', 'bloom'], ['ember', 'coffee', 'share', 'split', 'swipe', 'stay', 'brand', 'quiet', 'snooze']].map((r) => r.map((id) => all[id]))
-export const pieces = shelf.flat()
-export const playground: Piece = { id: 'lab', name: 'Quest playground', text: 'Every piece, live on one endless canvas.', page: 'lab.html', image: '/lab/calendar.webp', w: 9999, h: 9999 }
+export { groups, pieces, type Piece } from './pieces'
 
 export type Row = { title: string; note: string; href: string }
 const gh = 'https://github.com/WebDevAmey/', md = 'https://medium.com/@ameytarmale7/'

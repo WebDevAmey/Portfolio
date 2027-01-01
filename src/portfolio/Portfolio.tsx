@@ -6,6 +6,7 @@ import { music } from './music'
 import { About, Home, Lost, One, Ui, Work } from './Pages'
 import { Peek } from './Peek'
 import { Player } from './Player'
+import { Playground } from './Playground'
 import { link, useRoute, part } from './router'
 import { draw, plumb, taut } from './shapes'
 import { Signature } from './Signature'
@@ -31,7 +32,7 @@ const ring = (u: number) => { const { at, n } = music.beat(), loops = 2 + ((n * 
 const tune = (u: number) => { const t = music.time, { at, n } = music.beat(), l = music.heard((1 - u) * 1.5), hit = Math.exp(-at * 3.2) * (n % 4 ? 0.6 : 1), turn = Math.PI * 2; return (0.1 + 0.9 * l ** 2.2) * (0.5 * Math.sin(turn * (5 * u + 2.1 * t)) + 0.28 * Math.sin(turn * (11 * u + 3.3 * t)) * l + 0.55 * hit * Math.sin(turn * (1 + (n % 3) * 0.5) * u) * Math.cos(turn * 2 * at)) }
 
 export function Portfolio() {
-  const path = useRoute(), piece = path.startsWith('/ui/') ? pieces.find((p) => p.id === path.slice(4)) : undefined, page = piece ? 'one' : ({ '/': 'home', '/work': 'work', '/ui': 'ui', '/about': 'about' } as Record<string, string>)[path] ?? 'lost'
+  const path = useRoute(), piece = path.startsWith('/ui/') ? pieces.find((p) => p.id === path.slice(4)) : undefined, page = piece ? 'one' : ({ '/': 'home', '/work': 'work', '/ui': 'ui', '/playground': 'playground', '/about': 'about' } as Record<string, string>)[path] ?? 'lost'
   const canvas = useRef<HTMLCanvasElement>(null), thread = useRef<Thread | null>(null)
   const [silk, setSilk] = useState<Silk>(saved), [sound, setS] = useState(false), [dark, setDark] = useState(root.dataset.theme === 'dark'), [tone, setTone] = useState(() => worn()?.id ?? null), [open, setOpen] = useState<{ piece: Piece; card: HTMLElement } | null>(null)
   const playing = useSong() === 'playing', art = useRef(still.matches ? 'name' : 'hello'), base = useRef('name')
@@ -79,10 +80,10 @@ export function Portfolio() {
   useEffect(() => { let t = 0; const look = () => { if (!thread.current?.written) t = window.setTimeout(look, 120); else t = window.setTimeout(() => { if (art.current === 'hello') rest() }, 1500) }; look(); return () => clearTimeout(t) }, [rest])
   useEffect(() => { base.current = playing && !still.matches ? 'wave' : 'name'; if (playing || art.current === 'wave') rest(); thread.current?.wake() }, [playing, rest])
   useEffect(() => { root.dataset.silk = silk }, [silk])
-  useLayoutEffect(() => { if (page === 'one') root.dataset.wide = ''; else delete root.dataset.wide }, [page])
+  useLayoutEffect(() => { if (page === 'one') root.dataset.wide = ''; else delete root.dataset.wide; if (page === 'playground') root.dataset.sheet = ''; else delete root.dataset.sheet }, [page])
   // Arriving on a link to one part of a page, such as /about#end, goes straight to it.
   useEffect(() => { if (part()) void document.fonts.ready.then(() => document.getElementById(part())?.scrollIntoView({ block: 'center', behavior: 'instant' })) }, [])
-  useEffect(() => { document.title = page === 'home' ? 'Amey Tarmale' : `${piece?.name ?? { work: 'Work', ui: 'UI', about: 'About' }[page] ?? 'Not found'} | Amey Tarmale`; if (page !== 'lost') find('link[rel=canonical]')?.setAttribute('href', `https://ameytarmale.vercel.app${path}`) }, [page, piece, path])
+  useEffect(() => { document.title = page === 'home' ? 'Amey Tarmale' : `${piece?.name ?? { work: 'Work', ui: 'UI', playground: 'Playground', about: 'About' }[page] ?? 'Not found'} | Amey Tarmale`; if (page !== 'lost') find('link[rel=canonical]')?.setAttribute('href', `https://ameytarmale.vercel.app${path}`) }, [page, piece, path])
   const wear = (s: Silk) => { setSilk(s); root.dataset.silk = s; thread.current?.recolour(rgb(s)); keep('silk', s) }
   const dye = () => { const all: Silk[] = tone ? ['match', ...names] : names; wear(all[(all.indexOf(silk) + 1) % all.length]) }
   const bar = () => find('meta[name=theme-color]')!.setAttribute('content', getComputedStyle(root).getPropertyValue('--page').trim())
@@ -113,11 +114,11 @@ export function Portfolio() {
       <div className="loft" aria-hidden="true"><canvas ref={canvas} className="thread" /></div>
       <header className="col" data-page={page}>
         <a className="me" {...link('/')} aria-current={page === 'home' ? 'page' : undefined} aria-label="Amey Tarmale, home"><img src="/portfolio/amey.webp" alt="" width="60" height="60" /></a>
-        <nav aria-label="Main">{([['/work', 'Work'], ['/ui', 'UI'], ['/about', 'About']] as const).map(([to, text]) => { const here = path === to || path.startsWith(`${to}/`); return <a key={to} {...link(to)} aria-current={here ? (path === to ? 'page' : 'true') : undefined}>{text}{here && <i />}</a> })}</nav>
+        <nav aria-label="Main">{([['/work', 'Work'], ['/ui', 'UI'], ['/playground', 'Playground'], ['/about', 'About']] as const).map(([to, text]) => { const here = path === to || path.startsWith(`${to}/`); return <a key={to} {...link(to)} aria-current={here ? (path === to ? 'page' : 'true') : undefined}>{text}{here && <i />}</a> })}</nav>
         <button aria-pressed={dark} aria-label="Dark mode" title={dark ? 'Light mode' : 'Dark mode'} onClick={(e) => flip(e.currentTarget)}><span key={String(dark)}>{dark ? <SunIcon /> : <MoonIcon />}</span></button>
       </header>
       <main id="main" data-page={page} key={path}>
-        {piece ? <One piece={piece} onOpen={show} /> : page === 'home' ? <Home become={become} rest={rest} /> : page === 'work' ? <Work tug={tug} /> : page === 'ui' ? <Ui onOpen={show} /> : page === 'about' ? <About /> : <Lost />}
+        {piece ? <One piece={piece} onOpen={show} /> : page === 'home' ? <Home become={become} rest={rest} /> : page === 'work' ? <Work tug={tug} /> : page === 'ui' ? <Ui /> : page === 'playground' ? <Playground /> : page === 'about' ? <About /> : <Lost />}
       </main>
       <footer className="col">
         <div className="close"><Sign key={path} onSigned={signed} /><Wheel now={tone} onPick={paint} /></div>
