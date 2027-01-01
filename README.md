@@ -2,7 +2,7 @@
 
 My personal site: https://ameytarmale.vercel.app
 
-One narrow column and a single thread. It says hello, writes my name, draws each project you hover, points at what you are reading, and ends under an agreement signed with my real signature. The empty sides are strung like a harp. Pluck them, or play the song and they follow it.
+A few quiet pages and a single thread. It says hello, writes my name, draws each project you point at, and pulls straight to play the song. The empty sides are strung like a harp. Press the colour button at the end of any page to change the thread, the strings and the links. Every component on the UI page can be tried live, and its code copied.
 
 Built with React, TypeScript, Vite, WebGL and Motion.
 
@@ -20,14 +20,16 @@ npm run dev
 | What | Where |
 | --- | --- |
 | Words, projects and links | `src/portfolio/content.ts` |
-| Page | `src/portfolio/Portfolio.tsx` |
+| Pages and addresses | `src/portfolio/Pages.tsx`, `router.ts` |
 | Thread | `src/portfolio/thread.ts`, `shapes.ts`, `render.ts` |
 | Strings and song | `src/portfolio/Strings.tsx`, `music.ts` |
-| Signature | `src/portfolio/Agreement.tsx`, `ink.ts` |
+| Quotes | `src/portfolio/quotes.ts` |
+| Colour button and themes | `src/portfolio/Wheel.tsx`, `tones.ts`, `tones.css` |
+| Signature | `src/portfolio/Signature.tsx`, `sign.ts` |
 | Quest playground | every other folder in `src`, one page each |
 
-The song is Apple's own short preview, streamed from Apple. No audio is stored here.
+The song plays from Martin Garrix's own SoundCloud. No audio is stored here. Icons are [Phosphor](https://phosphoricons.com) and my own [Glazed Icons](https://github.com/WebDevAmey/Glazed-Icons).
 
 ## Inspired by
 
-[ozzyx.xyz](https://www.ozzyx.xyz), [madebyadi.cc](https://madebyadi.cc), [kshv.me](https://www.kshv.me), [chanhdai.com](https://chanhdai.com) and the signing card by [kshvbgde](https://x.com/kshvbgde/status/2131634821562843327). No code or assets were copied.
+[ozzyx.xyz](https://www.ozzyx.xyz), [madebyadi.cc](https://madebyadi.cc), [kshv.me](https://www.kshv.me), [chanhdai.com](https://chanhdai.com) and [rohangotwal.com](https://rohangotwal.com). No code or assets were copied.

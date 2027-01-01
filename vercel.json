@@ -7,32 +7,32 @@
   "redirects": [
     {
       "source": "/projects",
-      "destination": "/#work",
+      "destination": "/work",
       "permanent": false
     },
     {
       "source": "/projects/mission-planner",
-      "destination": "/#flight-deck",
+      "destination": "/work#flight-deck",
       "permanent": false
     },
     {
       "source": "/projects/:slug(hoveraui|textlab|ovrt)",
-      "destination": "/#:slug",
+      "destination": "/work#:slug",
       "permanent": false
     },
     {
       "source": "/projects/:slug",
-      "destination": "/#work",
+      "destination": "/work",
       "permanent": false
     },
     {
       "source": "/contact",
-      "destination": "/#end",
+      "destination": "/about#end",
       "permanent": false
     },
     {
       "source": "/experience",
-      "destination": "/",
+      "destination": "/about",
       "permanent": false
     },
     {
@@ -47,8 +47,26 @@
     },
     {
       "source": "/blogs/:slug*",
-      "destination": "/",
+      "destination": "/about",
       "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/work",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ui",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ui/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
     }
   ]
 }
