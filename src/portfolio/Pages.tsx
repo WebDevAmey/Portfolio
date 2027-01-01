@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Code } from './Code'
 import { GetEmail } from './GetEmail'
-import { built, email, groups, links, pieces, projects, tools, written, type Piece, type Project, type Row } from './content'
+import { built, email, groups, links, projects, shown, tools, written, type Piece, type Project, type Row } from './content'
 import { Quote } from './Quote'
 import { go, link, part } from './router'
 import { Shelf } from './Shelf'
@@ -49,12 +49,12 @@ export function Ui() {
   return (
     <>
       <div className="col">
-        <div className="top"><Title>UI</Title><p>Everyday controls, rebuilt to see how good they can feel. Open one to play with it and take the code, or find them all loose in the <a className="link" {...link('/playground')}>playground</a>.</p></div>
+        <div className="top"><Title>UI</Title><p>Everyday controls, rebuilt to see how good they can feel. Open one to play with it and take the code. There is more to play with in the <a className="link" {...link('/playground')}>playground</a>.</p></div>
         <div className="string" aria-hidden="true" />
       </div>
       <Shelf onOpen={lift} />
       <div className="col">
-        {groups.map((g) => { const list = pieces.filter((p) => p.group === g), id = `g-${g.replace(' ', '-').toLowerCase()}`; return (
+        {groups.map((g) => { const list = shown.filter((p) => p.group === g), id = `g-${g.replace(' ', '-').toLowerCase()}`; return list.length > 0 && (
           <section key={g} aria-labelledby={id}>
             <h2 id={id} data-stop>{g}</h2>
             <ul className="rows">{list.map((p) => <li key={p.id}><a className="row" data-stop data-peek={p.id} {...link(`/ui/${p.id}`)}><b>{p.name}</b><small>{p.text}</small></a></li>)}</ul>
@@ -66,12 +66,12 @@ export function Ui() {
 }
 
 export function One({ piece, onOpen }: { piece: Piece; onOpen: (p: Piece, card: HTMLElement) => void }) {
-  const next = pieces[(pieces.indexOf(piece) + 1) % pieces.length]
+  const next = shown[(shown.indexOf(piece) + 1) % shown.length]
   useEffect(() => {
     // Left and right move through the set, unless you are using something that needs those keys.
     const key = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || document.querySelector('dialog[open]') || (e.target as HTMLElement).closest?.('[role=tablist], select, pre, input')) return
-      const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) go(`/ui/${pieces[(pieces.indexOf(piece) + by + pieces.length) % pieces.length].id}`)
+      const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) go(`/ui/${shown[(shown.indexOf(piece) + by + shown.length) % shown.length].id}`)
     }
     addEventListener('keydown', key); return () => removeEventListener('keydown', key)
   }, [piece])

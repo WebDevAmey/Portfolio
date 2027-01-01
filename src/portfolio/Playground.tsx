@@ -2,7 +2,6 @@ import { MinusIcon, PlusIcon, ShuffleIcon } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { clampZ, flight, frame, zoomAt, type Cam } from './camera'
 import { pieces } from './content'
-import { link } from './router'
 import { near, scatter, type Spot } from './scatter'
 
 /** Empty parts of a component's page: dragging these moves the canvas, everything else belongs to the component. */
@@ -26,10 +25,9 @@ export function Playground() {
     /** The copy of a piece closest to the middle of the window. */
     const copy = (p: Spot): Spot => ({ ...p, x: s.cam.x + near(p.x + p.w / 2 - s.cam.x, size) - p.w / 2, y: s.cam.y + near(p.y + p.h / 2 - s.cam.y, size) - p.h / 2 })
     const paint = () => {
-      const c = s.cam, x = s.v.w / 2 - c.x * c.z, y = s.v.h / 2 - c.y * c.z, sh = shell.current!
+      const c = s.cam, x = s.v.w / 2 - c.x * c.z, y = s.v.h / 2 - c.y * c.z
       world.current!.style.transform = `translate3d(${x}px,${y}px,0) scale(${c.z})`
       for (const p of spots) { const q = copy(p), at = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px)`; if (s.at[p.id] !== at) { s.at[p.id] = at; bits.current[p.id]!.style.transform = at } }
-      const g = 44 * 2 ** (((Math.log2(c.z) % 1) + 1) % 1); sh.style.backgroundSize = `${g}px ${g}px`; sh.style.backgroundPosition = `${x}px ${y}px`
     }
     /** Runs once things stop: the few pieces nearest the middle start running, one after another, and the rest go back to a picture. */
     const settle = () => {
@@ -130,7 +128,7 @@ export function Playground() {
                   <img src={it.image} alt="" draggable={false} decoding="async" />
                   {loaded.includes(p.id) && <iframe src={`/${it.page}`} title={it.name} tabIndex={on ? 0 : -1} data-on={on || undefined} hidden={!live.includes(p.id)} style={{ width: it.w, height: it.h, transform: `scale(${p.k})` }} onLoad={(e) => api.adopt(p.id, e.currentTarget)} />}
                 </div>
-                <p className="tag"><button className="called" onClick={() => api.visit(p.id)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) api.visit(p.id) }}>{it.name}</button><a {...link(`/ui/${p.id}`)} aria-label={`${it.name}, get the code`}>Code</a></p>
+                <p className="tag"><button className="called" onClick={() => api.visit(p.id)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) api.visit(p.id) }}>{it.name}</button></p>
               </section>
             )
           })}

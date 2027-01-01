@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { pieces } from './content'
+import { shown } from './content'
 import { link } from './router'
 
-const shelf = [0, 1].map((r) => pieces.filter((_, i) => i % 2 === r))
+const shelf = [0, 1].map((r) => shown.filter((_, i) => i % 2 === r))
 const SPEED = 16 // px a second, slow enough to read a name as it goes by
 /** Two endless rows of components. They drift until you touch them, then they belong to your hand. */
 export function Shelf({ onOpen }: { onOpen: (photo: HTMLElement) => void }) {

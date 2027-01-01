@@ -1,7 +1,7 @@
 import { MoonIcon, SpeakerHighIcon, SpeakerSlashIcon, SunIcon } from '@phosphor-icons/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { pieces, projects, silks, type Piece, type SilkName } from './content'
+import { projects, shown, silks, type Piece, type SilkName } from './content'
 import { music } from './music'
 import { About, Home, Lost, One, Ui, Work } from './Pages'
 import { Peek } from './Peek'
@@ -32,7 +32,7 @@ const ring = (u: number) => { const { at, n } = music.beat(), loops = 2 + ((n * 
 const tune = (u: number) => { const t = music.time, { at, n } = music.beat(), l = music.heard((1 - u) * 1.5), hit = Math.exp(-at * 3.2) * (n % 4 ? 0.6 : 1), turn = Math.PI * 2; return (0.1 + 0.9 * l ** 2.2) * (0.5 * Math.sin(turn * (5 * u + 2.1 * t)) + 0.28 * Math.sin(turn * (11 * u + 3.3 * t)) * l + 0.55 * hit * Math.sin(turn * (1 + (n % 3) * 0.5) * u) * Math.cos(turn * 2 * at)) }
 
 export function Portfolio() {
-  const path = useRoute(), piece = path.startsWith('/ui/') ? pieces.find((p) => p.id === path.slice(4)) : undefined, page = piece ? 'one' : ({ '/': 'home', '/work': 'work', '/ui': 'ui', '/playground': 'playground', '/about': 'about' } as Record<string, string>)[path] ?? 'lost'
+  const path = useRoute(), piece = path.startsWith('/ui/') ? shown.find((p) => p.id === path.slice(4)) : undefined, page = piece ? 'one' : ({ '/': 'home', '/work': 'work', '/ui': 'ui', '/playground': 'playground', '/about': 'about' } as Record<string, string>)[path] ?? 'lost'
   const canvas = useRef<HTMLCanvasElement>(null), thread = useRef<Thread | null>(null)
   const [silk, setSilk] = useState<Silk>(saved), [sound, setS] = useState(false), [dark, setDark] = useState(root.dataset.theme === 'dark'), [tone, setTone] = useState(() => worn()?.id ?? null), [open, setOpen] = useState<{ piece: Piece; card: HTMLElement } | null>(null)
   const playing = useSong() === 'playing', art = useRef(still.matches ? 'name' : 'hello'), base = useRef('name')
@@ -104,7 +104,7 @@ export function Portfolio() {
     keep('tone', id ?? ''); change(() => { if (id) root.dataset.tone = id; else delete root.dataset.tone; bar(); flushSync(() => { setTone(id); wear(id ? 'match' : 'garnet') }) }, from, 900, toneOf(id)?.slice)
   }, [])
   const show = useCallback((p: Piece, card: HTMLElement) => setOpen({ piece: p, card }), []), close = useCallback(() => setOpen(null), []), tug = useCallback(() => thread.current?.tug(0.93, 0, -260), []), signed = useCallback(() => thread.current?.tug(0.4, 0, 420), [])
-  const peeks = useMemo(() => (page === 'work' ? projects.map((p) => ({ id: p.id, src: `/portfolio/${p.image}.webp` })) : page === 'ui' ? pieces.map((p) => ({ id: p.id, src: p.image })) : []), [page])
+  const peeks = useMemo(() => (page === 'work' ? projects.map((p) => ({ id: p.id, src: `/portfolio/${p.image}.webp` })) : page === 'ui' ? shown.map((p) => ({ id: p.id, src: p.image })) : []), [page])
 
   return (
     <>

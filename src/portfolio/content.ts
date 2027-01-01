@@ -7,7 +7,7 @@ export const projects: Project[] = [
   { id: 'ovrt', name: 'Ovrt', kind: 'Shopify assistant', image: 'ovrt', alt: 'The Ovrt landing page', site: 'https://ovrt.in', text: 'One AI that knows your Shopify store. It puts a number on abandoned checkouts, failed payments and refunds, and answers customers by email and WhatsApp.' },
 ]
 
-export { groups, pieces, type Piece } from './pieces'
+export { groups, pieces, shown, type Piece } from './pieces'
 
 export type Row = { title: string; note: string; href: string }
 const gh = 'https://github.com/WebDevAmey/', md = 'https://medium.com/@ameytarmale7/'

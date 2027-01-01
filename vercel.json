@@ -64,6 +64,11 @@
       "source": "/:id(calibre|bloom|split|swipe|brand).html",
       "destination": "/ui",
       "permanent": false
+    },
+    {
+      "source": "/ui/:id(act|attached|blocks|brim|calendar|chime|coffee|dawn|dew|dutch|ember|flight|glance|knack|lend|letter|long|money|orbs|payload|press|purl|quiet|relief|room|sardines|sequin|share|slide|snooze|stay|till|trace|verbs|vinyl|ward|zip)",
+      "destination": "/playground",
+      "permanent": false
     }
   ],
   "rewrites": [
