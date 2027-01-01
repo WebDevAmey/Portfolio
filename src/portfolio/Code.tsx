@@ -3,7 +3,7 @@ import { folder, paint, prompt, source, type Source } from './source'
 import { links, type Piece } from './content'
 import { Copy } from './Copy'
 
-const tabs = ['Files', 'Ask your AI'] as const
+const tabs = ['Files', 'AI'] as const
 /** The real source of a component. Read it file by file, or copy one prompt that carries all of it. */
 export function Code({ piece }: { piece: Piece }) {
   const [src, setSrc] = useState<Source | null>(null), [failed, setFailed] = useState(false), [tab, setTab] = useState(0), [file, setFile] = useState(0), bar = useRef<HTMLDivElement>(null)
