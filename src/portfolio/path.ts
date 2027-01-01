@@ -4,7 +4,7 @@ export type Placed = { line: Line; x: number; y: number }
 
 export function measure(p: Float32Array): Line {
   const n = p.length / 2, s = new Float32Array(n)
-  for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1])
+  for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.sqrt((p[i * 2] - p[i * 2 - 2]) ** 2 + (p[i * 2 + 1] - p[i * 2 - 1]) ** 2)
   return { p, s, L: s[n - 1] }
 }
 
@@ -15,14 +15,31 @@ export function relax(p: Float32Array, times: number) {
   return a
 }
 
+/** Pixels between samples. Close enough that a point sliding along the line never ticks from one corner to the next. */
+const FINE = 2
 const SVG = 'http://www.w3.org/2000/svg'
-/** Turns an SVG path into a line fitted inside a box, keeping its proportions. */
+/** Reads an SVG path as `n + 1` evenly spaced points. Browsers measure a long path from its start for every point, so each piece is measured on its own. */
+export function points(d: string, count: (length: number) => number) {
+  const parts: { el: SVGPathElement; L: number }[] = []; let x = '0', y = '0', total = 0
+  for (const [, c, rest] of d.matchAll(/([MLCA])([^MLCA]*)/g)) {
+    const v = rest.match(/-?[\d.]+/g) ?? [], size = { M: 2, L: 2, C: 6, A: 7 }[c]!
+    for (let i = 0; i + size <= v.length; i += size) {
+      const to = v.slice(i, i + size)
+      if (c !== 'M') { const el = document.createElementNS(SVG, 'path'); el.setAttribute('d', `M${x} ${y}${c}${to.join(' ')}`); const L = el.getTotalLength(); parts.push({ el, L }); total += L }
+      x = to[size - 2]; y = to[size - 1]
+    }
+  }
+  const n = count(total), p = new Float32Array((n + 1) * 2); let k = 0, gone = 0
+  for (let i = 0; i <= n; i++) { const s = (total * i) / n; while (k < parts.length - 1 && s > gone + parts[k].L) gone += parts[k++].L; const q = parts[k].el.getPointAtLength(s - gone); p[i * 2] = q.x; p[i * 2 + 1] = q.y }
+  return { p, L: total }
+}
+const kept = new Map<string, Line>()
+/** Turns an SVG path into a line fitted inside a box, keeping its proportions. The answer is kept, because pages turn often and windows rarely change size. */
 export function fit(d: string, vb: [number, number, number, number], w: number, h: number, soften = 5, ax = 0.5): Line {
-  const k = Math.min(w / vb[2], h / vb[3]), ox = (w - vb[2] * k) * ax - vb[0] * k, oy = (h - vb[3] * k) / 2 - vb[1] * k
-  const el = document.createElementNS(SVG, 'path'); el.setAttribute('d', d)
-  const L = el.getTotalLength(), n = Math.max(8, Math.ceil((L * k) / 4)), p = new Float32Array((n + 1) * 2)
-  for (let i = 0; i <= n; i++) { const q = el.getPointAtLength((L * i) / n); p[i * 2] = q.x * k + ox; p[i * 2 + 1] = q.y * k + oy }
-  return measure(relax(p, soften))
+  const key = `${w} ${h} ${soften} ${ax} ${d}`, had = kept.get(key); if (had) return had
+  const k = Math.min(w / vb[2], h / vb[3]), ox = (w - vb[2] * k) * ax - vb[0] * k, oy = (h - vb[3] * k) / 2 - vb[1] * k, { p } = points(d, (L) => Math.max(8, Math.ceil((L * k) / FINE)))
+  for (let i = 0; i < p.length; i += 2) { p[i] = p[i] * k + ox; p[i + 1] = p[i + 1] * k + oy }
+  const line = measure(relax(p, soften * (4 / FINE) ** 2)); if (kept.size > 40) kept.clear(); kept.set(key, line); return line
 }
 
 export const ends = ({ line: { p }, x, y }: Placed) => {

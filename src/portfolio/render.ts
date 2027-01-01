@@ -20,7 +20,8 @@ void main(){
   float yy=top-gl_FragCoord.y/dpr;
   vec3 silk=mix(was,now,smoothstep(dye-.05,dye,1.-Q.z+0.)),base=mix(silk,vec3(.985,.965,.93),smoothstep(-.5,.5,yy-flood));
   float lum=dot(base,vec3(.3,.6,.1));
-  vec3 c=base*(.52+.95*d)*mix(.68,1.,groove)*(.86+.24*fib);
+  float sh=(.52+.95*d)*mix(.68,1.,groove)*(.86+.24*fib),vivid=smoothstep(.76,.9,max(base.r,max(base.g,base.b)))*step(lum,.86);
+  vec3 c=mix(base*sh,pow(base,vec3(1.+1.1*max(0.,1.-sh)))*mix(sh,1.,.62),vivid);
   c+=mix(base,vec3(1.),.55)*(pow(max(0.,along),18.)*.62*(.55+.7*fib)*groove)*mix(1.,.25,lum);
   float fr=.16*pow(1.-smoothstep(.9,1.5,a),2.);
   gl_FragColor=vec4(c,1.)*body+vec4(0.,0.,0.,fr)*(1.-body);

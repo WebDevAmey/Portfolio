@@ -7,7 +7,7 @@ export type Scene = { id: string; stage: HTMLElement; section: HTMLElement; line
 export type Silk = [number, number, number]
 type Hooks = { move: (pos: number, vh: number) => void; frame: (dt: number) => boolean; pluck: (at: number, force: number) => void; unravel: () => void }
 
-const N = 640, FINE = 4, SUB = 4, STIFF = 78, DRAG = 6.2, TENSION = 11000
+const N = 640, FINE = 4, STEP = 1 / 240, PAD = 160, STIFF = 78, DRAG = 6.2, TENSION = 11000
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export class Thread {
@@ -22,6 +22,9 @@ export class Thread {
   private home = new Float32Array(N * 2) // where each point belongs right now
   private d = new Float32Array(N * 2) // how far it has been pulled from there
   private v = new Float32Array(N * 2)
+  private m = new Float32Array(N * 2) // how far it still has to glide from its last drawing
+  private mv = new Float32Array(N * 2)
+  private debt = 0
   private len = 1
   private intro = 0
   private started = 0
@@ -50,8 +53,8 @@ export class Thread {
   get written() { return this.intro >= 1 }
   get needle() { return this.radius * 17 }
 
-  start(scenes: Scene[]) {
-    this.scenes = scenes; const on = { signal: this.off.signal }
+  start() {
+    const on = { signal: this.off.signal }
     addEventListener('scroll', this.wake, { ...on, passive: true })
     addEventListener('resize', () => this.layout(), on)
     addEventListener('pointermove', this.moved, on); addEventListener('pointerdown', this.pressed, on)
@@ -61,13 +64,31 @@ export class Thread {
     this.canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), on)
     this.canvas.addEventListener('webglcontextrestored', () => { this.R = renderer(this.canvas, N * FINE); this.ratio = 0; this.layout() }, on)
     const seen = new ResizeObserver(() => this.layout()); seen.observe(document.body); this.off.signal.addEventListener('abort', () => seen.disconnect())
-    this.layout(); this.pos = this.target()
-    if (scrollY > innerHeight || calm.matches) this.intro = 1
+    if (calm.matches) this.intro = 1
+  }
+  /** Moves the thread to a new page. It keeps flying from wherever it was. */
+  visit(scenes: Scene[]) {
+    if (this.pull.gone || this.pull.on) this.pull = { on: false, x: 0, y: 0, gone: 0 }
+    const before = this.home.slice(), fresh = !this.scenes.length || this.intro < 0.02; this.scenes = scenes; this.lines = []; this.held = -1; this.layout(); this.pos = this.target()
+    if (!fresh) { this.intro = 1; this.glide(before) }
+  }
+  /** Keeps what is on screen where it is, then lets it settle onto the new drawing with no jump in place or speed. */
+  private glide(before: Float32Array) {
+    if (calm.matches) return
+    this.base(); for (let k = 0; k < N * 2; k++) this.m[k] = before[k] - this.home[k]
+    for (let k = 0; k < N * 2; k++) this.home[k] += this.m[k]; this.wake()
+  }
+  private settle(dt: number) {
+    const { m, mv } = this; let far = 0
+    // The needle leads and the tail follows, so a change of drawing reads as one pull through the thread.
+    for (let i = 0; i < N; i++) { const w = 7 + 5 * (i / N), e = Math.exp(-w * dt); for (let j = i * 2; j < i * 2 + 2; j++) { const a = mv[j] + w * m[j]; m[j] = (m[j] + a * dt) * e; mv[j] = (mv[j] - w * a * dt) * e; const q = Math.abs(m[j]) + Math.abs(mv[j]) * 0.05; if (q > far) far = q } }
+    if (far < 0.03) { m.fill(0); mv.fill(0) } return far > 0.03
   }
   stop() { this.off.abort(); cancelAnimationFrame(this.raf) }
 
   layout() {
-    const size: [number, number] = [document.documentElement.clientWidth, this.canvas.clientHeight || innerHeight], ratio = Math.min(2, devicePixelRatio || 1); this.vh = innerHeight
+    if (!this.scenes.length) return
+    const size: [number, number] = [document.documentElement.clientWidth, this.canvas.clientHeight || innerHeight + PAD * 2], ratio = Math.min(2, devicePixelRatio || 1); this.vh = innerHeight
     // Resizing wipes the canvas, so only do it when the window really changed, not every time a row opens.
     if (this.ratio !== ratio || size[0] !== this.size[0] || size[1] !== this.size[1]) { this.size = size; this.ratio = ratio; this.R?.resize(...size) } this.lines = []
     let low = 0
@@ -79,17 +100,21 @@ export class Thread {
   reshape(id: string) {
     const i = this.scenes.findIndex((s) => s.id === id); if (i < 0) return
     const before = this.home.slice(); this.lines[i] = null
-    if (Math.abs(this.pos - i) < 0.6 && !calm.matches) { this.arrange(); for (let k = 0; k < N * 2; k++) this.d[k] += before[k] - this.home[k] }
-    this.wake()
+    if (Math.abs(this.pos - i) < 0.6) this.glide(before); this.wake()
   }
   recolour(silk: Silk) { this.was = this.now; this.now = silk; this.dye = calm.matches ? 0 : 1.05; this.wake() }
-  /** Bends the thread into the shape of a sound. `data` is a waveform around 128, `px` the tallest swing. */
-  wave(data: Uint8Array, px: number) {
+  /** Bends the thread like a played string. `shape` gives a height from -1 to 1 along it, `px` is the tallest swing. A `word` ripples up and down from left to right, so its letters keep their shape. */
+  wave(shape: (at: number) => number, px: number, dt: number, word = false) {
     if (calm.matches || this.held >= 0 || this.pull.gone) return
-    const { home: h, d, v } = this
+    const { home: h, d, v } = this, k = 1 - Math.exp(-dt / 0.03)
+    if (word) {
+      let l = 1e9, r = -1e9; for (let i = 0; i < N; i++) { l = Math.min(l, h[i * 2]); r = Math.max(r, h[i * 2]) }
+      for (let i = 0; i < N; i++) { const u = (h[i * 2] - l) / (r - l || 1), j = i * 2; d[j] -= d[j] * k; d[j + 1] += (shape(u) * px * Math.sin(Math.PI * u) - d[j + 1]) * k; v[j] = v[j + 1] = 0 }
+      return
+    }
     for (let i = 0; i < N; i++) {
-      const a = Math.max(0, i - 2) * 2, b = Math.min(N - 1, i + 2) * 2, x = h[b] - h[a], y = h[b + 1] - h[a + 1], l = Math.hypot(x, y) || 1, at = (i / N) * 150, k = Math.floor(at), s = ((data[k] + (data[k + 1] - data[k]) * (at - k) - 128) / 128) * px * Math.sin((Math.PI * i) / (N - 1)) ** 0.6
-      d[i * 2] += ((-y / l) * s - d[i * 2]) * 0.4; d[i * 2 + 1] += ((x / l) * s - d[i * 2 + 1]) * 0.4; v[i * 2] = v[i * 2 + 1] = 0
+      const a = Math.max(0, i - 2) * 2, b = Math.min(N - 1, i + 2) * 2, x = h[b] - h[a], y = h[b + 1] - h[a + 1], l = Math.sqrt(x * x + y * y) || 1, u = i / (N - 1), s = shape(u) * px * Math.sin(Math.PI * u)
+      d[i * 2] += ((-y / l) * s - d[i * 2]) * k; d[i * 2 + 1] += ((x / l) * s - d[i * 2 + 1]) * k; v[i * 2] = v[i * 2 + 1] = 0
     }
   }
   /** A small push outward from the middle of the drawing, as if it took a breath. */
@@ -106,9 +131,10 @@ export class Thread {
   private placed(i: number): Placed {
     const r = this.scenes[i].stage.getBoundingClientRect(); return { line: this.scenes[i].live ? this.scenes[i].line(r.width, r.height) : (this.lines[i] ??= this.scenes[i].line(r.width, r.height)), x: r.left, y: r.top }
   }
-  private arrange() {
+  private arrange() { this.base(); const { home, m } = this; for (let k = 0; k < N * 2; k++) home[k] += m[k] }
+  private base() {
     const go = (chain: Placed[], from: number, len: number) => { this.len = len; lay(chain, from, len, N, this.home) }
-    if (this.intro < 1) { const b = this.placed(0), a: Placed = { line: offstage(...this.size), x: 0, y: 0 }, c = link(a, b), t = this.intro; return go([a, c, b], t * (a.line.L + c.line.L), a.line.L + (b.line.L - a.line.L) * t) }
+    if (this.intro < 1) { const b = this.placed(0), a: Placed = { line: offstage(this.size[0], this.vh), x: 0, y: 0 }, c = link(a, b), t = this.intro; return go([a, c, b], t * (a.line.L + c.line.L), a.line.L + (b.line.L - a.line.L) * t) }
     const i = Math.max(0, Math.min(this.scenes.length - 1, Math.floor(this.pos + 1e-4))), t = Math.max(0, this.pos - i), a = this.placed(i)
     if (t < 1e-3 || i === this.scenes.length - 1) {
       const out = Math.hypot(this.pull.x, this.pull.y) + this.pull.gone; if (out < 0.5) return go([a], 0, a.line.L)
@@ -163,9 +189,11 @@ export class Thread {
 
   /** The thread is a string with a weak pull back to its drawing: a knock travels along it, then dies away. */
   private swing(dt: number) {
-    const { d, v } = this, h = dt / SUB, keep = Math.exp(-DRAG * h), i0 = this.held, hold = i0 >= 0 && !this.pull.on
+    const { d, v } = this, h = STEP, keep = Math.exp(-DRAG * h), i0 = this.held, hold = i0 >= 0 && !this.pull.on
     const hx = this.mouse.x - this.home[i0 * 2], hy = this.mouse.y - this.home[i0 * 2 + 1]; let e = 0
-    for (let s = 0; s < SUB; s++) {
+    // Equal steps, however long the frame took. A dropped frame is caught up instead of slowing the thread down.
+    this.debt += dt; const steps = Math.floor(this.debt / STEP); this.debt -= steps * STEP
+    for (let s = 0; s < steps; s++) {
       for (let i = 0; i < N; i++) for (let j = i * 2; j < i * 2 + 2; j++) { const a = i ? d[j - 2] : d[j], b = i < N - 1 ? d[j + 2] : d[j]; v[j] = (v[j] + (TENSION * (a + b - 2 * d[j]) - STIFF * d[j]) * h) * keep }
       for (let j = 0; j < N * 2; j++) d[j] += v[j] * h
       if (hold) { d[i0 * 2] += (hx - d[i0 * 2]) * 0.35; d[i0 * 2 + 1] += (hy - d[i0 * 2 + 1]) * 0.35; v[i0 * 2] = v[i0 * 2 + 1] = 0 }
@@ -177,7 +205,7 @@ export class Thread {
   wake = () => { this.quiet = 0; this.raf ||= requestAnimationFrame(this.tick) }
   private tick = (now: number) => {
     this.raf = 0; if (!this.scenes.length) return
-    const dt = Math.min(1 / 40, this.last ? Math.max(1 / 500, (now - this.last) / 1000) : 1 / 60); this.last = now
+    const dt = Math.min(1 / 15, this.last ? Math.max(1 / 500, (now - this.last) / 1000) : 1 / 60); this.last = now
     let busy = this.held >= 0
     if (this.intro < 1) { this.started ||= now; const t = Math.min(1, (now - this.started) / 2600); this.intro = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; busy = true; if (t === 1) { this.intro = 1; this.breathe(26) } }
     const to = this.target(), gap = to - this.pos
@@ -186,33 +214,35 @@ export class Thread {
     else if (this.pull.gone) { this.pull.gone += dt * (900 + this.pull.gone * 5); busy = true; if (this.pull.gone > this.len + this.size[0]) { this.pull = { on: false, x: 0, y: 0, gone: 0 }; this.intro = this.started = 0; this.d.fill(0); this.v.fill(0) } }
     else if (this.pull.x || this.pull.y) { const k = Math.exp(-dt / 0.11); this.pull.x *= k; this.pull.y *= k; busy = true; if (Math.hypot(this.pull.x, this.pull.y) < 0.4) { this.pull.x = this.pull.y = 0; this.breathe(40) } }
     if (this.dye > 0) { this.dye = Math.max(0, this.dye - dt * 0.95); busy = true }
+    if (this.settle(dt)) busy = true
     this.arrange()
     if (!calm.matches && this.swing(dt) > 0.04) busy = true
     if (scrollY !== this.scroll) { this.scroll = scrollY; busy = true }
     this.hooks.move(this.pos, this.vh); if (this.hooks.frame(dt)) busy = true
-    this.paint()
+    this.paint(dt)
     if (busy) this.quiet = 0
     if (++this.quiet < 3) this.raf ||= requestAnimationFrame(this.tick); else this.last = 0
   }
 
-  private paint() {
+  private paint(dt: number) {
     const { home: h, d } = this, R = this.R; if (!R) return
     // The ribbon follows a smooth curve through the simulated points, so tight bends stay round.
-    const M = (N - 1) * FINE + 1, o = R.data, X = (i: number, j: number) => { const k = Math.max(0, Math.min(N - 1, i)) * 2 + j; return h[k] + d[k] }
+    const M = (N - 1) * FINE + 1, o = R.data, X = (i: number, j: number) => { const k = Math.max(0, Math.min(N - 1, i)) * 2 + j; return h[k] + d[k] + (j ? PAD : 0) }
     let s = 0, px = X(0, 0), py = X(0, 1)
     for (let i = 0; i < N; i++) {
       const ax = X(i - 1, 0), ay = X(i - 1, 1), bx = X(i, 0), by = X(i, 1), cx = X(i + 1, 0), cy = X(i + 1, 1), ex = X(i + 2, 0), ey = X(i + 2, 1), ux = (cx - ax) / 2, uy = (cy - ay) / 2, wx = (ex - bx) / 2, wy = (ey - by) / 2
       for (let f = 0; f < (i < N - 1 ? FINE : 1); f++) {
         const t = f / FINE, t2 = t * t, t3 = t2 * t, p = 2 * t3 - 3 * t2 + 1, q = t3 - 2 * t2 + t, r = 3 * t2 - 2 * t3, g = t3 - t2, p1 = 6 * t2 - 6 * t, q1 = 3 * t2 - 4 * t + 1, g1 = 3 * t2 - 2 * t
         const x = p * bx + q * ux + r * cx + g * wx, y = p * by + q * uy + r * cy + g * wy; let tx = p1 * (bx - cx) + q1 * ux + g1 * wx, ty = p1 * (by - cy) + q1 * uy + g1 * wy
-        const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l; s += Math.hypot(x - px, y - py); px = x; py = y
+        const l = Math.sqrt(tx * tx + ty * ty) || 1; tx /= l; ty /= l; s += Math.sqrt((x - px) * (x - px) + (y - py) * (y - py)); px = x; py = y
         const k = i * FINE + f; for (const e of [-1, 1]) { const z = k * 14 + (e > 0 ? 7 : 0); o[z] = x; o[z + 1] = y; o[z + 2] = -ty; o[z + 3] = tx; o[z + 4] = e; o[z + 5] = s; o[z + 6] = k / (M - 1) }
       }
     }
     const tx = X(N - 1, 0) - X(N - 7, 0), ty = X(N - 1, 1) - X(N - 7, 1), l = Math.hypot(tx, ty) || 1, r = this.radius
-    const turn = calm.matches ? 1 : 0.3; if (Math.hypot(tx / l - this.dir.x, ty / l - this.dir.y) > 0.004) this.quiet = 0
+    const turn = calm.matches ? 1 : 1 - Math.exp(-dt / 0.045); if (Math.hypot(tx / l - this.dir.x, ty / l - this.dir.y) > 0.004) this.quiet = 0
     this.dir.x += (tx / l - this.dir.x) * turn; this.dir.y += (ty / l - this.dir.y) * turn; const dl = Math.hypot(this.dir.x, this.dir.y) || 1, dx = this.dir.x / dl, dy = this.dir.y / dl
     const look: Look = { size: this.size, r, len: s, flood: 1e6, dye: this.dye, was: this.was, now: this.now, slide: this.slide, needle: this.needle, tip: { x: X(N - 1, 0) - dx * r * 1.6, y: X(N - 1, 1) - dy * r * 1.6, dx, dy } }
-    R.draw(M, look)
+    // The canvas travels with the page, so scrolling never pulls the thread away from what it is drawn on.
+    this.canvas.style.transform = `translate3d(0,${scrollY - PAD}px,0)`; R.draw(M, look)
   }
 }

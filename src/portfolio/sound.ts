@@ -14,3 +14,9 @@ export function pluck(at: number, force: number) {
   const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); s.buffer = string(ctx, notes[Math.min(notes.length - 1, Math.floor(at * notes.length))])
   f.type = 'lowpass'; f.frequency.value = 1200 + force * 3200; g.gain.value = 0.1 + force * 0.3; s.connect(f).connect(g).connect(ctx.destination); s.start()
 }
+/** The knock of a button reaching the bottom, or a lighter one as it comes back up. */
+export function tap(force: number) {
+  if (!on || !ctx) return
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(force > 0.7 ? 190 : 320, t); o.frequency.exponentialRampToValueAtTime(force > 0.7 ? 70 : 170, t + 0.05)
+  g.gain.setValueAtTime(0.32 * force, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.09)
+}
