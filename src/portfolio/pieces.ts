@@ -1,8 +1,8 @@
 export type Group = 'Buttons' | 'Toggles' | 'Loaders' | 'Widgets' | 'Small apps'
 /** `page` is the component's own page, drawn `w` by `h`. `css` is added to the preview only. `dir` and `from` say where its code starts, when that is not src/<id>/main. */
-export type Piece = { id: string; name: string; text: string; group: Group; w: number; h: number; page: string; image: string; css?: string; dir?: string; from?: string[] }
+export type Piece = { id: string; name: string; text: string; group: Group; w: number; h: number; page: string; image: string; small: string; css?: string; dir?: string; from?: string[] }
 type More = Partial<Pick<Piece, 'page' | 'css' | 'dir' | 'from'>>
-const p = (group: Group, id: string, name: string, text: string, w: number, h: number, more: More = {}): Piece => ({ id, name, text, group, w, h, page: `${id}.html`, image: `/portfolio/pieces/${id}.webp`, ...more })
+const p = (group: Group, id: string, name: string, text: string, w: number, h: number, more: More = {}): Piece => ({ id, name, text, group, w, h, page: `${id}.html`, image: `/portfolio/pieces/${id}.webp`, small: `/portfolio/pieces/small/${id}.webp`, ...more })
 
 /** One button from the set of ten, on its own. */
 const press = (id: string, kind: string, name: string, text: string) => p('Buttons', id, name, text, 480, 300, { page: `touch.html#${kind}`, css: '.mute{display:none}', dir: 'touch', from: ['touch/TouchButton.tsx', `touch/kinds/${kind}.ts`, 'touch/page.css'] })
@@ -39,14 +39,11 @@ export const pieces: Piece[] = [
   p('Loaders', 'orbs', 'Orbs', 'Fifty-four small loaders: planets, animals, holograms and beads.', 1000, 900),
   p('Loaders', 'ember', 'Ember', 'A progress bar made of light. Stay for 100%.', 1480, 1000),
   p('Loaders', 'dawn', 'Dawn', 'The history of the universe, from 0 to 100%.', 1200, 860),
-  p('Widgets', 'relief', 'Relief', 'Quick settings moulded from one piece.', 1000, 1230, { css: '.board{--c:226px!important}' }),
+  p('Widgets', 'relief', 'Relief', 'Quick settings moulded from one piece.', 1000, 1230, { css: '@media(min-width:900px){.board{--c:226px!important}}' }),
   p('Widgets', 'dew', 'Dew', 'Ten home screen widgets in liquid glass.', 1240, 900),
   p('Widgets', 'glance', 'Glance', 'Nine live widgets you can play with.', 1440, 860),
   p('Widgets', 'blocks', 'Blocks', 'Website blocks that show data as liquid.', 1320, 930),
-  p('Widgets', 'money', 'Money', 'Seven finance cards on one account.', 1080, 1000),
-  p('Widgets', 'ward', 'Ward', 'Nine security cards, from a malware scan to Face ID.', 1300, 970, { css: '.mute{display:none!important}' }),
   p('Widgets', 'knack', 'Knack', 'Six ordinary controls, each with the one thing it was missing.', 1360, 1864),
-  p('Small apps', 'calendar', 'Calendar', 'Plan your week, your team and your time off.', 1440, 900, { page: import.meta.env.VITE_QUEST ?? 'index.html', dir: '', from: ['App.tsx', 'main.tsx'] }),
   p('Small apps', 'letter', 'Letter', 'Fold it, seal it and post it.', 760, 900, { page: 'ink.html#letter', css: noNav, dir: 'ink', from: ['ink/Letter.tsx', 'ink/ink.css'] }),
   p('Small apps', 'stay', 'Stay', 'Book a room by dragging from arrival to departure.', 760, 900, { page: 'ink.html#stay', css: noNav, dir: 'ink', from: ['ink/Stay.tsx', 'ink/ink.css'] }),
   p('Small apps', 'till', 'Card checkout', 'Pay by card and tear off the receipt.', 600, 1000),
