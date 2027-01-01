@@ -1,6 +1,6 @@
 import type { Piece } from './pieces'
 /** The real source of every component on the UI page, read from its own folder, so what you copy is what is running. */
-const raw = import.meta.glob<string>(['../{context,crumple,dawdle,hearth,lib,morpho,rollout,swish,touch}/**/*.{ts,tsx,css}', '../blocks/kit*.{ts,tsx,css}', '!**/*.test.ts', '!../*/{shelf,bake}/**'], { query: '?raw', import: 'default' })
+const raw = import.meta.glob<string>(['../{context,crumple,dawdle,hearth,lib,morpho,relief,rollout,swish,touch}/**/*.{ts,tsx,css}', '../blocks/kit*.{ts,tsx,css}', '!**/*.test.ts', '!../*/{shelf,bake}/**'], { query: '?raw', import: 'default' })
 export const folder = (p: Piece) => `src/${p.dir ?? p.id}`.replace(/\/$/, '')
 /** Where a component's code starts. */
 export const first = (p: Piece) => p.from?.map((f) => `../${f}`) ?? [`../${p.dir ?? p.id}/main.tsx`, `../${p.dir ?? p.id}/main.ts`].filter((f) => f in raw)

@@ -60,5 +60,5 @@ export const pieces: Piece[] = [
 ]
 export const groups: Group[] = ['Buttons', 'Toggles', 'Loaders', 'Widgets', 'Small apps']
 /** The only ones on the UI page, each with its code. Everything else lives in the playground, to play with and nothing more. */
-const picked = ['morpho', 'crumple', 'sync', 'record', 'star', 'download', 'send', 'swish', 'crayon', 'hatch', 'rollout', 'context']
+const picked = ['morpho', 'crumple', 'sync', 'record', 'star', 'download', 'send', 'swish', 'crayon', 'hatch', 'relief', 'rollout', 'context']
 export const shown = picked.map((id) => pieces.find((p) => p.id === id)!)

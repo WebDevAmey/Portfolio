@@ -66,7 +66,7 @@
       "permanent": false
     },
     {
-      "source": "/ui/:id(act|attached|blocks|brim|chime|coffee|dawn|dew|dutch|ember|flight|glance|knack|lend|letter|long|orbs|payload|press|purl|quiet|relief|room|sardines|sequin|share|slide|snooze|stay|till|trace|verbs|vinyl|zip)",
+      "source": "/ui/:id(act|attached|blocks|brim|chime|coffee|dawn|dew|dutch|ember|flight|glance|knack|lend|letter|long|orbs|payload|press|purl|quiet|room|sardines|sequin|share|slide|snooze|stay|till|trace|verbs|vinyl|zip)",
       "destination": "/playground",
       "permanent": false
     }
