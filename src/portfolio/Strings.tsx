@@ -13,7 +13,7 @@ export function Strings() {
     const colours = () => { const c = getComputedStyle(root); rest = c.getPropertyValue('--string').trim(); hot = c.getPropertyValue('--silk').trim() }
     const size = () => {
       W = root.clientWidth; H = innerHeight; const d = Math.min(2, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0)
-      const c = document.querySelector('.col')!, r = c.getBoundingClientRect(), pad = parseFloat(getComputedStyle(c).paddingLeft), room = r.left + pad - CLEAR - 28; n = room < GAP * 2 ? 0 : Math.min(16, Math.floor(room / GAP) + 1); level = new Float32Array(Math.max(1, n)); all = []; edge = Math.max(0, Math.ceil(r.left + pad - CLEAR + REACH + 20)); g.clearRect(0, 0, W, H)
+      const c = document.querySelector('.col')!, r = c.getBoundingClientRect(), pad = parseFloat(getComputedStyle(c).paddingLeft), room = r.left + pad - CLEAR - 28; n = room < GAP * 2 ? 0 : Math.min(16, Math.floor(room / GAP) + 1); if (!n) { cv.width = cv.height = 1; all = []; return } level = new Float32Array(Math.max(1, n)); all = []; edge = Math.max(0, Math.ceil(r.left + pad - CLEAR + REACH + 20)); g.clearRect(0, 0, W, H)
       for (let k = 0; k < n; k++) for (const side of [-1, 1]) all.push({ x: Math.round(side < 0 ? r.left + pad - CLEAR - k * GAP : r.right - pad + CLEAR + k * GAP) + 0.5, h: H * (0.09 + 0.5 * Math.cos((k / Math.max(1, n)) * Math.PI * 0.5) ** 1.35), k, bend: 0, a: 0, p: 0.5, t: 0, heat: 0, held: false, side })
       wake()
     }

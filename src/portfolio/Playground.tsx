@@ -1,18 +1,20 @@
 import { MinusIcon, PlusIcon, ShuffleIcon } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { clampZ, flight, frame, zoomAt, type Cam } from './camera'
-import { pieces } from './content'
-import { near, scatter, type Spot } from './scatter'
+import { pieces, type Piece } from './content'
+import { near, type Spot } from './scatter'
+import sheet from './spots.json'
 
 /** Empty parts of a component's page: dragging these moves the canvas, everything else belongs to the component. */
 const BARE = 'html,body,#root,main,main>section,.set,.wall,.show,.ember>canvas'
-const { size, spots } = scatter(pieces), info = Object.fromEntries(pieces.map((p) => [p.id, p]))
+/** Worked out ahead of time by `scatter`, so a phone never has to. `npm run scatter` makes it again after the list changes. */
+const { size, spots } = sheet as { size: number; spots: Spot[] }, info = Object.fromEntries(pieces.map((p) => [p.id, p]))
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2), calm = matchMedia('(prefers-reduced-motion: reduce)')
 /** Where you were, kept while you look at other pages. */
 let kept: Cam | null = null
 
 /** An endless sheet with every component dropped on it. Each one is drawn once and always shown at its nearest copy, so the sheet has no edge. */
-export function Playground() {
+export function Playground({ onOpen }: { onOpen: (p: Piece, card: HTMLElement) => void }) {
   const shell = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null), bits = useRef<Record<string, HTMLElement | null>>({})
   const [loaded, setLoaded] = useState<string[]>([]), [ready, setReady] = useState<Record<string, boolean>>({}), [live, setLive] = useState<string[]>([])
   const s = useRef({ cam: { x: 0, y: 0, z: 0.3 } as Cam, v: { w: innerWidth, h: innerHeight }, raf: 0, move: null as null | ((now: number) => boolean), dirty: false, rest: 0, at: {} as Record<string, string>, fingers: new Map<number, { x: number; y: number }>(), trail: [] as { t: number; x: number; y: number }[], wheel: { t: 0, mine: true }, aim: '', last: '', loaded: [] as string[], ready: {} as Record<string, boolean>, live: [] as string[] }).current
@@ -33,7 +35,8 @@ export function Playground() {
     const settle = () => {
       const { cam: c, v } = s; kept = c; world.current!.style.willChange = 'auto'; world.current!.style.setProperty('--u', String(Math.min(3.4, 1 / c.z)))
       const far = (p: Spot) => { const q = copy(p); return Math.hypot(Math.max(q.x - c.x, 0, c.x - q.x - q.w), Math.max(q.y - c.y, 0, c.y - q.y - q.h)) * c.z + Math.hypot(q.x + q.w / 2 - c.x, q.y + q.h / 2 - c.y) * c.z * 0.2 }
-      const next = spots.filter((p) => { const q = copy(p), pad = s.live.includes(p.id) ? 200 : -40; return c.z * p.k > (phone() ? 0.3 : 0.4) && Math.abs(q.x + q.w / 2 - c.x) * c.z < v.w / 2 + (q.w / 2) * c.z + pad && Math.abs(q.y + q.h / 2 - c.y) * c.z < v.h / 2 + (q.h / 2) * c.z + pad }).sort((a, b) => far(a) - far(b)).slice(0, phone() ? 1 : 4).map((p) => p.id)
+      // A phone keeps the canvas to pictures. Pressing one opens it over the whole screen, at the size it was made for a phone.
+      const next = phone() ? [] : spots.filter((p) => { const q = copy(p), pad = s.live.includes(p.id) ? 200 : -40; return c.z * p.k > 0.4 && Math.abs(q.x + q.w / 2 - c.x) * c.z < v.w / 2 + (q.w / 2) * c.z + pad && Math.abs(q.y + q.h / 2 - c.y) * c.z < v.h / 2 + (q.h / 2) * c.z + pad }).sort((a, b) => far(a) - far(b)).slice(0, 4).map((p) => p.id)
       if (next.join() !== s.live.join()) setLive((s.live = next))
       const go = next.find((id) => !s.loaded.includes(id)); if (go && !next.some((id) => s.loaded.includes(id) && !s.ready[id])) setLoaded((l) => { const keep = [...l, go]; while (keep.length > 7) { const i = keep.findIndex((id) => !next.includes(id)); if (i < 0) break; const [id] = keep.splice(i, 1); setReady((r) => ({ ...r, [id]: false })) } return keep })
     }
@@ -93,8 +96,9 @@ export function Playground() {
       w.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !(e.target as Element).matches?.('input,textarea,[contenteditable]')) { window.focus(); document.querySelector<HTMLElement>(`[data-bit="${id}"] .called`)?.focus({ preventScroll: true }); key(e) } })
       setTimeout(() => { setReady((r) => ({ ...r, [id]: true })) }, 420)
     }
-    return { paint, settle, set, go, fix, phone, visit, zoom, wander, down, drag, up, wheel, key, adopt }
-  }, [s])
+    const press = (id: string) => { if (phone()) { stop(); s.last = id; onOpen(info[id], bits.current[id]!.querySelector<HTMLElement>('.face')!) } else visit(id) }
+    return { press, paint, settle, set, go, fix, phone, visit, zoom, wander, down, drag, up, wheel, key, adopt }
+  }, [s, onOpen])
 
   useLayoutEffect(() => {
     const first = spots.find((p) => p.id === pieces[0].id)!, home: Cam = { x: first.x + first.w * 0.62, y: first.y + first.h * 0.6, z: api.phone() ? 0.26 : Math.min(0.46, innerWidth / 3000) }
@@ -110,14 +114,14 @@ export function Playground() {
     return () => { off.abort(); cancelAnimationFrame(s.raf); s.raf = 0; clearTimeout(s.rest) }
   }, [api, s])
 
-  const tap = useRef({ id: '', x: 0, y: 0 }).current
+  const small = innerWidth < 760, tap = useRef({ id: '', x: 0, y: 0 }).current
   return (
     <>
       <h1 className="hush" tabIndex={-1}>Playground</h1>
       <div className="sheet" ref={shell}
         onPointerDown={(e) => { if (e.button || (e.target as Element).closest('.tag')) return; const t = (e.target as Element).closest<HTMLElement>('[data-bit]'); Object.assign(tap, { id: s.fingers.size ? '' : t?.dataset.bit ?? '', x: e.clientX, y: e.clientY }); e.currentTarget.setPointerCapture(e.pointerId); api.down(e.pointerId, e.clientX, e.clientY) }}
         onPointerMove={(e) => api.drag(e.pointerId, e.clientX, e.clientY)}
-        onPointerUp={(e) => { const hit = tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6; api.up(e.pointerId, !hit); if (hit) api.visit(tap.id); tap.id = '' }}
+        onPointerUp={(e) => { const hit = tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6; api.up(e.pointerId, !hit); if (hit) api.press(tap.id); tap.id = '' }}
         onPointerCancel={(e) => api.up(e.pointerId, false)}>
         <div className="world" ref={world}>
           {spots.map((p) => {
@@ -125,10 +129,10 @@ export function Playground() {
             return (
               <section className="bit" key={p.id} data-bit={p.id} aria-label={it.name} ref={(el) => { bits.current[p.id] = el }} style={{ width: p.w, height: p.h }}>
                 <div className="face">
-                  <img src={it.image} alt="" draggable={false} decoding="async" />
+                  <img src={small ? it.small : it.image} alt="" draggable={false} decoding="async" loading="lazy" />
                   {loaded.includes(p.id) && <iframe src={`/${it.page}`} title={it.name} tabIndex={on ? 0 : -1} data-on={on || undefined} hidden={!live.includes(p.id)} style={{ width: it.w, height: it.h, transform: `scale(${p.k})` }} onLoad={(e) => api.adopt(p.id, e.currentTarget)} />}
                 </div>
-                <p className="tag"><button className="called" onClick={() => api.visit(p.id)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) api.visit(p.id) }}>{it.name}</button></p>
+                <p className="tag"><button className="called" onClick={() => api.press(p.id)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) api.visit(p.id) }}>{it.name}</button></p>
               </section>
             )
           })}

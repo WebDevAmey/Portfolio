@@ -41,7 +41,7 @@ export function Shelf({ onOpen }: { onOpen: (photo: HTMLElement) => void }) {
         <div className="track" key={r}>
           {[0, 1, 2].map((copy) => (
             <ul key={copy} aria-hidden={copy > 0 || undefined}>
-              {row.map((p) => <li key={p.id}><a tabIndex={copy ? -1 : 0} {...link(`/ui/${p.id}`, (el) => onOpen(el.querySelector<HTMLElement>('.photo')!))} aria-label={`${p.name}. ${p.text}`}><span className="photo" style={{ aspectRatio: `${p.w} / ${p.h}` }}><img src={p.image} alt="" draggable={false} loading="lazy" decoding="async" /></span><b>{p.name}</b></a></li>)}
+              {row.map((p) => <li key={p.id}><a tabIndex={copy ? -1 : 0} {...link(`/ui/${p.id}`, (el) => onOpen(el.querySelector<HTMLElement>('.photo')!))} aria-label={`${p.name}. ${p.text}`}><span className="photo" style={{ aspectRatio: `${p.w} / ${p.h}` }}><img src={p.small} srcSet={`${p.small} ${Math.min(640, p.w)}w, ${p.image} ${p.w}w`} sizes="(max-width: 760px) 260px, 380px" alt="" draggable={false} loading="lazy" decoding="async" /></span><b>{p.name}</b></a></li>)}
             </ul>
           ))}
         </div>

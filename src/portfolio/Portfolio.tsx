@@ -104,7 +104,7 @@ export function Portfolio() {
     keep('tone', id ?? ''); change(() => { if (id) root.dataset.tone = id; else delete root.dataset.tone; bar(); flushSync(() => { setTone(id); wear(id ? 'match' : 'garnet') }) }, from, 900, toneOf(id)?.slice)
   }, [])
   const show = useCallback((p: Piece, card: HTMLElement) => setOpen({ piece: p, card }), []), close = useCallback(() => setOpen(null), []), tug = useCallback(() => thread.current?.tug(0.93, 0, -260), []), signed = useCallback(() => thread.current?.tug(0.4, 0, 420), [])
-  const peeks = useMemo(() => (page === 'work' ? projects.map((p) => ({ id: p.id, src: `/portfolio/${p.image}.webp` })) : page === 'ui' ? shown.map((p) => ({ id: p.id, src: p.image })) : []), [page])
+  const peeks = useMemo(() => (page === 'work' ? projects.map((p) => ({ id: p.id, src: `/portfolio/${p.image}.webp` })) : page === 'ui' ? shown.map((p) => ({ id: p.id, src: p.small })) : []), [page])
 
   return (
     <>
@@ -118,7 +118,7 @@ export function Portfolio() {
         <button aria-pressed={dark} aria-label="Dark mode" title={dark ? 'Light mode' : 'Dark mode'} onClick={(e) => flip(e.currentTarget)}><span key={String(dark)}>{dark ? <SunIcon /> : <MoonIcon />}</span></button>
       </header>
       <main id="main" data-page={page} key={path}>
-        {piece ? <One piece={piece} onOpen={show} /> : page === 'home' ? <Home become={become} rest={rest} /> : page === 'work' ? <Work tug={tug} /> : page === 'ui' ? <Ui /> : page === 'playground' ? <Playground /> : page === 'about' ? <About /> : <Lost />}
+        {piece ? <One piece={piece} onOpen={show} /> : page === 'home' ? <Home become={become} rest={rest} /> : page === 'work' ? <Work tug={tug} /> : page === 'ui' ? <Ui /> : page === 'playground' ? <Playground onOpen={show} /> : page === 'about' ? <About /> : <Lost />}
       </main>
       <footer className="col">
         <div className="close"><Sign key={path} onSigned={signed} /><Wheel now={tone} onPick={paint} /></div>
