@@ -56,17 +56,17 @@
       "permanent": false
     },
     {
-      "source": "/ui/:id(calibre|bloom|split|swipe|brand)",
+      "source": "/ui/:id(calibre|bloom|split|swipe|brand|money|ward|calendar)",
       "destination": "/ui",
       "permanent": false
     },
     {
-      "source": "/:id(calibre|bloom|split|swipe|brand).html",
+      "source": "/:id(calibre|bloom|split|swipe|brand|money|ward|quest).html",
       "destination": "/ui",
       "permanent": false
     },
     {
-      "source": "/ui/:id(act|attached|blocks|brim|calendar|chime|coffee|dawn|dew|dutch|ember|flight|glance|knack|lend|letter|long|money|orbs|payload|press|purl|quiet|relief|room|sardines|sequin|share|slide|snooze|stay|till|trace|verbs|vinyl|ward|zip)",
+      "source": "/ui/:id(act|attached|blocks|brim|chime|coffee|dawn|dew|dutch|ember|flight|glance|knack|lend|letter|long|orbs|payload|press|purl|quiet|relief|room|sardines|sequin|share|slide|snooze|stay|till|trace|verbs|vinyl|zip)",
       "destination": "/playground",
       "permanent": false
     }
@@ -91,6 +91,46 @@
     {
       "source": "/about",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' blob: https://w.soundcloud.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://is1-ssl.mzstatic.com; font-src 'self' data:; connect-src 'self' blob: data: https://wave.sndcdn.com https://wis.sndcdn.com; media-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' https://w.soundcloud.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), midi=(), magnetometer=(), browsing-topics=()"
+        }
+      ]
+    },
+    {
+      "source": "/portfolio/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
     }
   ]
 }

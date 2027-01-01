@@ -1,0 +1,2 @@
+/** Puts your saved light or dark look and colours on before the page is drawn. It is its own file so the site can refuse every script written inside a page. */
+try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light';document.documentElement.dataset.silk=localStorage.getItem('silk')||'garnet';const t=localStorage.getItem('tone');if(t)document.documentElement.dataset.tone=t}catch{}if(document.documentElement.dataset.theme==='dark')document.querySelector('meta[name=theme-color]').content='#000000'
