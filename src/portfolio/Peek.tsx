@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { projects } from './content'
 
 /** One picture card that trails the pointer. Moving between projects slides the next picture in rather than swapping the card. */
-export function Peek() {
+export function Peek({ items }: { items: { id: string; src: string }[] }) {
   const card = useRef<HTMLDivElement>(null), strip = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
@@ -14,7 +13,7 @@ export function Peek() {
       s.raf = Math.hypot(s.vx, s.vy) > 1 || Math.hypot(s.tx - s.x, s.ty - s.y) > 0.3 ? requestAnimationFrame(tick) : 0; if (!s.raf) s.last = 0
     }
     const move = (e: PointerEvent) => {
-      const hit = e.pointerType === 'mouse' && e.target instanceof Element ? e.target.closest<HTMLElement>('[data-peek]') : null, i = hit && hit.getAttribute('aria-expanded') !== 'true' ? projects.findIndex((p) => p.id === hit.dataset.peek) : -1
+      const hit = e.pointerType === 'mouse' && e.target instanceof Element ? e.target.closest<HTMLElement>('[data-peek]') : null, i = hit && hit.getAttribute('aria-expanded') !== 'true' ? items.findIndex((p) => p.id === hit.dataset.peek) : -1
       if (i < 0) { if (s.on) { s.on = false; delete el.dataset.on } return }
       const right = e.clientX + 28 + W < innerWidth - 12; s.tx = right ? e.clientX + 28 : e.clientX - W - 28; s.ty = Math.max(12, Math.min(innerHeight - H - 12, e.clientY - H * 0.5))
       if (!s.on) { s.on = true; s.x = s.tx; s.y = s.ty + 10; s.vx = s.vy = 0; strip.current!.style.transition = 'none'; el.style.transformOrigin = right ? '0 50%' : '100% 50%' }
@@ -24,6 +23,6 @@ export function Peek() {
     const hide = () => { s.on = false; delete el.dataset.on }, o = { signal: off.signal }
     addEventListener('pointermove', move, o); addEventListener('scroll', hide, { ...o, passive: true }); addEventListener('click', hide, o); document.documentElement.addEventListener('pointerleave', hide, o)
     return () => { off.abort(); cancelAnimationFrame(s.raf) }
-  }, [])
-  return <div className="peek" ref={card} aria-hidden="true"><div ref={strip}>{projects.map((p) => <img key={p.id} src={`/portfolio/${p.image}.webp`} alt="" width="300" height="188" />)}</div></div>
+  }, [items])
+  return <div className="peek" ref={card} aria-hidden="true"><div ref={strip}>{items.map((p) => <img key={p.id} src={p.src} alt="" width="300" height="188" />)}</div></div>
 }

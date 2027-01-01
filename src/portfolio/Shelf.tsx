@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { shelf, type Piece } from './content'
+import { shelf } from './content'
+import { link } from './router'
 
 const SPEED = 16 // px a second, slow enough to read a name as it goes by
 /** Two endless rows of components. They drift until you touch them, then they belong to your hand. */
-export function Shelf({ onOpen }: { onOpen: (p: Piece, card: HTMLElement) => void }) {
+export function Shelf({ onOpen }: { onOpen: (photo: HTMLElement) => void }) {
   const box = useRef<HTMLDivElement>(null), g = useRef({ x: 0, v: -SPEED, id: -1, from: 0, at: 0, t: 0, moved: false, over: false, seen: false, set: false, raf: 0, last: 0, wake: () => {}, aim: null as number | null }).current
   useEffect(() => {
     const el = box.current!, tracks = [...el.querySelectorAll<HTMLElement>('.track')], calm = matchMedia('(prefers-reduced-motion: reduce)'), one = tracks.map(() => 1)
@@ -39,7 +40,7 @@ export function Shelf({ onOpen }: { onOpen: (p: Piece, card: HTMLElement) => voi
         <div className="track" key={r}>
           {[0, 1, 2].map((copy) => (
             <ul key={copy} aria-hidden={copy > 0 || undefined}>
-              {row.map((p) => <li key={p.id}><button tabIndex={copy ? -1 : 0} onClick={(e) => onOpen(p, e.currentTarget)} aria-label={`Open ${p.name}. ${p.text}`}><span className="photo" style={{ aspectRatio: `${p.w} / ${p.h}` }}><img src={p.image} alt="" draggable={false} loading="lazy" decoding="async" /></span><b>{p.name}</b></button></li>)}
+              {row.map((p) => <li key={p.id}><a tabIndex={copy ? -1 : 0} {...link(`/ui/${p.id}`, (el) => onOpen(el.querySelector<HTMLElement>('.photo')!))} aria-label={`${p.name}. ${p.text}`}><span className="photo" style={{ aspectRatio: `${p.w} / ${p.h}` }}><img src={p.image} alt="" draggable={false} loading="lazy" decoding="async" /></span><b>{p.name}</b></a></li>)}
             </ul>
           ))}
         </div>

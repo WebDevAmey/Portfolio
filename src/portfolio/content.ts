@@ -12,7 +12,7 @@ export const projects: Project[] = [
 /** Everything on the Quest wall, plus two that live on their own pages. */
 export type Piece = Omit<Tile, 'x' | 'y' | 'tint'> & { text: string; image: string }
 const about: Record<string, string> = {
-  calendar: 'A calendar for planning your week, your team and your time off.', vinyl: 'Turn music on by moving the record across.', calibre: 'Set an alarm by turning the crown, or just type it.',
+  calendar: 'Plan your week, your team and your time off.', vinyl: 'Turn music on by moving the record across.', calibre: 'Set an alarm by turning the crown, or just type it.',
   crumple: 'Hold the button and watch where it goes.', letter: 'Fold it, seal it and post it.', ember: 'A progress bar made of light. Stay for 100%.', stay: 'Book a room by dragging from arrival to departure.', quiet: 'Pull the blind to choose who can reach you.',
   bloom: 'A focus timer. Every petal is five minutes.', till: 'Pay by card and tear off the receipt.', swipe: 'Six buttons, each with a gesture of its own.', brand: 'Six buttons made of the things they are about.', room: 'A storage cleaner where every dot is 400 MB.', coffee: 'Build a coffee and watch the cup fill.', share: 'Paste a list, choose access, send.', snooze: 'Drag a face to put its message to sleep.',
 }
@@ -22,6 +22,7 @@ const extra: Piece[] = [
 ]
 const all: Record<string, Piece> = Object.fromEntries([...wall.map(({ id, name, page, css, w, h }) => ({ id, name, page, css, w, h, text: about[id] ?? '', image: `/lab/${id}.webp` })), ...extra].map((p) => [p.id, p]))
 export const shelf = [['calibre', 'calendar', 'vinyl', 'letter', 'till', 'morpho', 'crumple', 'room', 'bloom'], ['ember', 'coffee', 'share', 'split', 'swipe', 'stay', 'brand', 'quiet', 'snooze']].map((r) => r.map((id) => all[id]))
+export const pieces = shelf.flat()
 export const playground: Piece = { id: 'lab', name: 'Quest playground', text: 'Every piece, live on one endless canvas.', page: 'lab.html', image: '/lab/calendar.webp', w: 9999, h: 9999 }
 
 export type Row = { title: string; note: string; href: string }
@@ -40,10 +41,9 @@ export const written: Row[] = [
   { title: 'Why we keep going', note: 'November 2025', href: `${md}why-we-keep-going-f468e037eb66` },
 ]
 export const tools = 'TypeScript, React, Next.js, Tailwind, Motion, Node, Express, Python, LangGraph, MongoDB, PostgreSQL, Prisma and Redis'
-/** Apple's own preview clip, played from Apple, with a link to the whole song beside it. */
+/** The whole song, sound only, from Martin Garrix's own SoundCloud. */
 export const song = {
-  title: 'High on Life', by: 'Martin Garrix, feat. Bonn', href: 'https://music.apple.com/us/album/high-on-life-feat-bonn/1416740613?i=1416740913',
-  clip: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/80/1d/43/801d43b5-119c-ec82-4870-ca0d4790fdd0/mzaf_13326355349152042468.plus.aac.p.m4a',
+  title: 'High on Life', by: 'Martin Garrix, feat. Bonn', bpm: 128, href: 'https://soundcloud.com/martingarrix/martin-garrix-feat-bonn-high-on-life',
   art: 'https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/58/a2/33/58a23353-b253-405c-b930-d5f3e6b87476/886447232422.jpg/160x160bb.jpg',
 }
 export const email = 'ameytarmale7@gmail.com'

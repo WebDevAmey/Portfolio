@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest'
 import { lay, link, measure, relax, whereabouts, type Hold } from './path'
+import { quotes, today } from './quotes'
+import { landing, tones, under } from './tones'
 const line = (...p: number[]) => measure(new Float32Array(p))
 
 test('points stay evenly spaced across joined lines', () => {
@@ -20,4 +22,12 @@ test('softening a corner keeps both ends in place', () => {
 test('scroll position maps to drawings and the gaps between them', () => {
   const h: Hold[] = [[0, 100], [300, 400], [600, 900]]
   expect(whereabouts(h, -40)).toBe(0); expect(whereabouts(h, 100)).toBe(0); expect(whereabouts(h, 200)).toBeCloseTo(0.5); expect(whereabouts(h, 350)).toBe(1); expect(whereabouts(h, 5000)).toBe(2)
+})
+test('the quote of the day holds all day, moves on at midnight, and the collection has no repeats', () => {
+  const a = today(new Date(2027, 0, 1, 0, 1)); expect(today(new Date(2027, 0, 1, 23, 59))).toBe(a); expect(today(new Date(2027, 0, 2, 0, 1))).toBe((a + 1) % quotes.length)
+  expect(quotes.length).toBeGreaterThanOrEqual(365); quotes.forEach((q, i) => expect(q.by).not.toBe(quotes[(i + 1) % quotes.length].by))
+  expect(new Set(quotes.map((q) => q.text)).size).toBe(quotes.length); for (const q of quotes) { expect(q.from).not.toBe(''); expect(q.text.length).toBeLessThan(95) }
+})
+test('the wheel always turns forward and stops on the slice it chose', () => {
+  for (let i = 0; i < tones.length; i++) for (const from of [0, -135, 1234.5, 98765]) for (const off of [-1, 0, 1]) { const to = landing(from, i, 3, off); expect(under(to)).toBe(i); expect(to - from).toBeGreaterThanOrEqual(1080); expect(to - from).toBeLessThan(1441) }
 })
