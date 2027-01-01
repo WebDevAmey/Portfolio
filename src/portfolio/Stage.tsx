@@ -14,7 +14,9 @@ export function Stage({ piece, onOpen }: { piece: Piece; onOpen: (p: Piece, card
   const tall = Math.max(420, Math.min(720, innerHeight * 0.74)), k = room ? Math.min(1, room / piece.w, tall / piece.h) : 1, height = live ? Math.round(Math.min(tall, piece.h * k)) : undefined
   return (
     <div className="stage" ref={box} style={{ height, aspectRatio: live ? undefined : `${piece.w} / ${piece.h}` }} data-ready={ready || undefined}>
-      <img src={piece.image} alt="" />
+      {/* The picture sits exactly where the live one will be. Behind it, its own left edge is stretched out to fill the sides. */}
+      {live && <i className="edge" style={{ backgroundImage: `url(${piece.image})` }} />}
+      <img src={piece.image} alt="" style={live ? { width: piece.w * k, left: '50%', translate: '-50%' } : undefined} />
       {live ? begun && <iframe src={`/${piece.page}`} title={`${piece.name}, live`} style={{ width: `${100 / k}%`, height: `${100 / k}%`, transform: k < 1 ? `scale(${k})` : undefined }} onLoad={(e) => {
         const d = e.currentTarget.contentDocument; if (d && piece.css) { const s = d.createElement('style'); s.textContent = piece.css; d.head.append(s) } setTimeout(() => setReady(true), 420)
       }} /> : <button className="try" onClick={() => onOpen(piece, box.current!)}><span><PlayIcon weight="fill" />Try it</span></button>}
