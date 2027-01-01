@@ -49,6 +49,21 @@
       "source": "/blogs/:slug*",
       "destination": "/about",
       "permanent": false
+    },
+    {
+      "source": "/lab.html",
+      "destination": "/playground",
+      "permanent": false
+    },
+    {
+      "source": "/ui/:id(calibre|bloom|split|swipe|brand)",
+      "destination": "/ui",
+      "permanent": false
+    },
+    {
+      "source": "/:id(calibre|bloom|split|swipe|brand).html",
+      "destination": "/ui",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -62,6 +77,10 @@
     },
     {
       "source": "/ui/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/playground",
       "destination": "/index.html"
     },
     {

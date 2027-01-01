@@ -1,0 +1,13 @@
+*{box-sizing:border-box;margin:0}
+:root{--out:cubic-bezier(.23,1,.32,1);--ink:#17181a;--soft:#6b6d73;--line:#ececee;--blue:#2f6bff;color-scheme:light}
+html,body,#root{height:100%}
+body{background:#eee;color:var(--ink);font:400 15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.roll{display:inline-flex;font-variant-numeric:tabular-nums;line-height:1.16;white-space:pre}
+.roll .wheel{position:relative;display:block;width:.64em;height:1.16em;overflow:hidden;-webkit-mask:linear-gradient(#0000,#000 16%,#000 84%,#0000);mask:linear-gradient(#0000,#000 16%,#000 84%,#0000)}
+.roll .wheel::before{content:"0";visibility:hidden}
+.roll .wheel i{position:absolute;inset:0;font-style:normal;text-align:center;width:.64em}
+.swap{position:relative;display:block;white-space:nowrap}
+.swap>span{position:absolute;left:0;top:0;will-change:transform,opacity}
