@@ -1,0 +1,30 @@
+/* The loader itself. The picture is wider than the box, so the glow never pushes anything. */
+.orb{position:relative;display:inline-block;flex:none;width:var(--d);height:var(--d)}
+.orb canvas{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none}
+
+*{box-sizing:border-box;margin:0}
+html{background:#000;color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font-family:"Mona Sans Variable",system-ui,sans-serif;font-size:15px;line-height:20px;color:#ededf0;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+main{overflow:clip;--orb:clamp(80px,min(23vw,(100dvh - 200px)/4.1),176px);--gap:calc(var(--orb)*.5);min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:24px;padding:32px 16px max(40px,env(safe-area-inset-bottom))}
+fieldset{border:0;padding:0;min-width:0}
+label{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;pointer-events:none}
+.sets{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.sets label{padding:12px 14px;color:#8e8e98;border-radius:10px;font-weight:500;transition:color .16s ease}
+.sets label:has(:checked){color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,var(--orb));gap:var(--gap)}
+.grid label{display:block;width:var(--orb);height:var(--orb);border-radius:50%;transition:scale .16s cubic-bezier(.23,1,.32,1)}
+.grid label:active{scale:.97}
+.grid label::after{content:"";position:absolute;left:50%;bottom:calc(var(--gap)*-.36);width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff;opacity:0;scale:.5;transition:opacity .2s ease,scale .2s cubic-bezier(.23,1,.32,1)}
+.grid label:has(:checked)::after{opacity:1;scale:1}
+label:has(:focus-visible){outline:2px solid #fff;outline-offset:6px}
+.sets label:has(:focus-visible){outline-offset:-4px}
+@media (hover:hover) and (pointer:fine){.sets label:hover{color:#fff}}
+.use{display:flex;align-items:center;gap:12px;font-weight:500}
+.say{color:transparent;background:linear-gradient(90deg,#8e8e98 40%,#fff 50%,#8e8e98 60%) 100% 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:sweep 2.2s linear infinite}
+.name{color:#8e8e98;font-weight:400;animation:show .24s ease}
+@keyframes sweep{to{background-position:-25% 0}}
+@keyframes show{from{opacity:0}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.say{animation:none;color:#ededf0;background:none}.grid label{transition:none}}
+@media (forced-colors:active){.say{color:CanvasText;background:none}.grid label::after{background:CanvasText}}

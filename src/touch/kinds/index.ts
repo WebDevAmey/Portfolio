@@ -1,0 +1,23 @@
+import type { Kind } from '../types'
+import { water } from './water'
+import { mercury } from './mercury'
+import { star } from './star'
+import { soap } from './soap'
+import { tiles } from './tiles'
+import { jelly } from './jelly'
+import { glass } from './glass'
+import { ferro } from './ferro'
+import { fog } from './fog'
+import { wrap } from './wrap'
+import { lcd } from './lcd'
+import { rings } from './rings'
+import { cloth } from './cloth'
+import { wax } from './wax'
+import { frost } from './frost'
+import { paper } from './paper'
+import { sand } from './sand'
+import { neon } from './neon'
+import { foam } from './foam'
+export const kinds: Kind[] = [water, mercury, star, ferro, glass, tiles, jelly, soap, wrap, fog]
+/** The second page: clean buttons whose material does the job. */
+export const acts: Kind[] = [wax, frost, paper, sand, neon, foam, lcd, rings, cloth]

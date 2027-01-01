@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;background:#e9e9e7;color:#1b1c1e;font:500 14px/1.3 'Mona Sans Variable',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+main{min-height:100dvh;display:grid;place-items:center;padding:56px 16px 72px;background:radial-gradient(90% 80% at 50% 20%,#f4f4f2,#e3e3e0 90%)}
+h1,.wall span,.picks span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wall{display:grid;grid-template-columns:repeat(8,146px);row-gap:84px;justify-items:center}
+.wall button{grid-column:span 2}
+.wall button:nth-child(1),.wall button:nth-child(8){grid-column:2/span 2}
+.wall button,.picks li>button:first-child{position:relative;width:248px;height:80px;padding:0;border:0;border-radius:40px;background:none;cursor:pointer;outline:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wall canvas,.picks canvas{position:absolute;left:-48px;top:-48px;width:344px;height:176px;pointer-events:none}
+.wall button:focus-visible,.picks li>button:first-child:focus-visible{outline:2px solid #1b1c1e;outline-offset:9px}
+.mute{position:fixed;right:20px;bottom:18px;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:none;color:#5c5d60;font:inherit;cursor:pointer}
+.mute span{display:inline-block;width:1.6em;text-align:left}
+.mute:focus-visible{outline:2px solid #1b1c1e}
+@media(hover:hover){.mute:hover{color:#1b1c1e}}
+@media(max-width:1215px){.wall{grid-template-columns:repeat(2,248px);gap:64px 72px}.wall button:nth-child(n){grid-column:auto}}
+@media(max-width:620px){.wall{grid-template-columns:248px;gap:60px}}
+.picks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,248px);gap:44px 92px}
+.picks li{display:grid;justify-items:center;gap:26px}
+.drop,.gone button{min-height:32px;padding:0 12px;border:0;border-radius:16px;background:none;color:#5c5d60;font:inherit;font-size:13px;cursor:pointer}
+.drop{opacity:0;transition:opacity .15s ease-out,background-color .15s ease-out}
+.picks li:hover .drop,.drop:focus-visible{opacity:1}
+.drop:focus-visible,.gone button:focus-visible{outline:2px solid #1b1c1e}
+@media(hover:hover){.drop:hover,.gone button:hover{background:#00000010;color:#1b1c1e}}
+@media(hover:none){.drop{opacity:1}}
+.gone{margin:20px 0 0;color:#5c5d60;text-align:center;text-wrap:balance}
+.gone button{color:#1b1c1e;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){.picks{grid-template-columns:repeat(2,248px);column-gap:72px}}
+@media(max-width:620px){.picks{grid-template-columns:248px;gap:22px}}
+.wall[data-few]{display:flex;flex-wrap:wrap;justify-content:center;gap:56px 48px;max-width:620px}

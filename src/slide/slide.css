@@ -1,0 +1,11 @@
+.sb{position:relative;display:block;width:336px;height:84px;padding:0;border:0;border-radius:42px;background:none;font:650 27px/1 'Mona Sans Variable',system-ui,sans-serif;color:#1c2a24;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;outline-offset:6px}
+.sb:active{cursor:grabbing}
+.sb[data-phase=done]{cursor:pointer}
+.sb[aria-disabled=true]{cursor:not-allowed;opacity:.5}
+.sb:focus-visible{outline:3px solid #1c2a24}
+.sb canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity 220ms cubic-bezier(.23,1,.32,1)}
+.sb[data-state=ready] canvas{opacity:1}
+.sb-word{position:absolute;inset:0;display:grid;place-items:center;opacity:0}
+.sb[data-state=plain]{background:#e6e1d5;box-shadow:inset 0 0 0 1.5px #c9c2b2}
+.sb[data-state=plain] .sb-word{opacity:1}
+@media (max-width:371px){.sb{zoom:.85}}

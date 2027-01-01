@@ -1,0 +1,48 @@
+body{overflow:auto;background:#eeeeef}
+.verbs{--e:cubic-bezier(.23,1,.32,1);min-height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;max-width:1180px;margin:0 auto;padding:24px;font:600 28px/72px "Mona Sans Variable",-apple-system,sans-serif;letter-spacing:-.022em}
+.cell{height:196px;display:grid;place-items:center}
+.spot{position:relative;width:0;height:72px;display:flex;justify-content:center;align-items:center}
+.pill{position:relative;flex:none;display:block;height:72px;border-radius:36px;border:1px solid transparent;background-clip:border-box;font:inherit;letter-spacing:inherit;user-select:none;-webkit-user-select:none;will-change:transform;transition:background-color .26s ease,color .26s ease,box-shadow .26s ease}
+.pill:focus-visible{outline:2.5px solid #2f6bff;outline-offset:4px}
+.ink{background-color:#17181a;color:#fff;box-shadow:0 1px 2px rgb(20 22 28/.2),0 10px 22px -8px rgb(20 22 28/.34)}
+.white,.quiet{background-color:#fff;color:#17181a;box-shadow:0 0 0 .5px rgb(20 22 28/.05),0 1px 2px rgb(20 22 28/.07),0 10px 22px -8px rgb(20 22 28/.16)}
+.quiet{color:#d0342c}
+.blue{background-color:#2563eb;color:#fff;box-shadow:0 1px 2px rgb(20 50 140/.22),0 10px 22px -8px rgb(37 99 235/.5)}
+.orange{background-color:#e2470b;color:#fff;box-shadow:0 1px 2px rgb(130 40 5/.22),0 10px 22px -8px rgb(226 71 11/.48)}
+@media (hover:hover) and (pointer:fine){.ink:hover{background-color:#232427}.blue:hover{background-color:#1f5ae0}.orange:hover{background-color:#d64109}}
+.word{position:absolute;left:50%;top:-1px;height:72px;width:0;pointer-events:none}
+.ruler{position:absolute;word-spacing:.05em;left:0;top:0;visibility:hidden;white-space:pre}
+.glyph{position:absolute;left:0;top:0;white-space:pre;transform-origin:50% 45.6px;will-change:transform}
+.follow .glyph,.refresh .glyph{transform-origin:50% 38px}
+.eye{color:transparent}
+.eye svg{position:absolute;left:50%;top:38.4px;width:24px;height:24px;margin:-12px 0 0 -12px;overflow:visible}
+.eye circle{fill:#fff;stroke:#fff;stroke-width:0;transition:stroke .26s ease,stroke-width .26s ease}
+.eye .pupil{fill:#17181a}
+.white .eye circle:first-child{stroke:#17181a;stroke-width:2.6}
+.head{position:absolute;left:50%;top:50%;width:7.6px;height:7.6px;margin:-3.8px 0 0 -3.8px;border-radius:50%;background:#e5342b;pointer-events:none;z-index:2}
+.rope{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible;pointer-events:none}
+.rope path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.skip .word{z-index:1}
+.rope.back{z-index:-1}.rope.back path{stroke:#74777d}
+.skip .pill{isolation:isolate}.skip .pill[aria-disabled=true]{cursor:default}
+.twin{position:absolute;left:50%;translate:-50% 0;pointer-events:none}
+.steps{position:absolute;left:-92px;top:0;width:184px;height:72px}
+.steps button{position:absolute;top:0;width:72px;height:72px;border-radius:36px;outline-offset:-7px}
+.steps button:focus-visible{outline:2.5px solid #fff}
+.steps button:first-of-type{left:0}.steps button:last-of-type{right:0}
+.spot:not(.open)>.steps{pointer-events:none}
+.count.roll{font-variant-numeric:normal}
+.count{position:absolute;left:50%;top:50%;color:#fff;letter-spacing:0;pointer-events:none}
+.signs{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible;pointer-events:none}
+.signs path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+.bar{display:flex;padding:0 14px}
+.bar button{position:relative;height:70px;padding:0 15px;border-radius:30px;font:inherit;letter-spacing:inherit;font-weight:500;color:#6d7076;transition:color .2s ease}
+.bar button[aria-pressed=true]{color:#17181a}
+@media (hover:hover) and (pointer:fine){.bar button:hover{color:#17181a}}
+.bar button:focus-visible{outline:2.5px solid #2f6bff;outline-offset:-9px}
+.bar span{position:relative;top:-2px;display:inline-block;white-space:nowrap}
+.bar i{display:inline-block;font-style:normal;transform-origin:50% 45.6px}
+.bar s{position:absolute;left:-4px;right:-4px;top:37.5px;height:2.6px;border-radius:2px;background:currentColor;transform:scaleX(0)}
+@media (max-width:1040px){.verbs{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px}.style{grid-column:1/-1}}
+@media (max-width:700px){.verbs{grid-template-columns:minmax(0,1fr);padding:12px 0 32px}.cell{height:166px}}
+@media (forced-colors:active){.eye circle,.head{forced-color-adjust:none}}

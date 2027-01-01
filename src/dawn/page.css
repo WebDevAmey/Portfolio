@@ -1,0 +1,12 @@
+*{box-sizing:border-box}
+html,body,#root,main{height:100%;margin:0}
+body{background:#060709;overflow:hidden}
+main{position:relative}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.again{position:absolute;left:50%;bottom:max(40px,env(safe-area-inset-bottom));height:44px;padding:0 20px;border:0;border-radius:22px;background:#1d252d;color:#f5f7f8;font:500 15px/1 "Mona Sans Variable",system-ui,sans-serif;cursor:pointer;opacity:0;transform:translate(-50%,6px);transition:opacity .15s ease-out,transform .16s cubic-bezier(.23,1,.32,1)}
+.again[data-on]{opacity:1;transform:translate(-50%,0);transition-duration:.3s,.3s}
+.again[data-on]:active{transform:translate(-50%,0) scale(.97);transition-duration:.12s}
+.again:disabled{pointer-events:none}
+.again:focus-visible{outline:2px solid #1d252d;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.again:hover{background:#2c3640}}
+@media(prefers-reduced-motion:reduce){.again,.again[data-on],.again[data-on]:active{transform:translate(-50%,0)}}

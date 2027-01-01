@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+html{background:#efe9df;color-scheme:light}
+html[data-theme=dark]{background:#0b0f1f;color-scheme:dark}
+body{margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent}
+main{position:fixed;inset:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:0;border:0;border-radius:999px;background:none;cursor:grab;outline:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:active{cursor:grabbing}
+button:focus-visible{outline:3px solid #14182b;outline-offset:8px}
+[data-theme=dark] button:focus-visible{outline-color:#f4f1e8}
+/* Only when WebGL is missing: a plain switch that still works. */
+.flat button{background:#0000001f;box-shadow:inset 0 2px 8px #0003}
+.flat[data-theme=dark] button{background:#ffffff1f}
+.flat button::after{content:"";position:absolute;left:6%;top:8%;height:84%;aspect-ratio:1;border-radius:50%;background:#d9682a;transition:left .25s cubic-bezier(.2,0,0,1),background-color .25s}
+.flat[data-theme=dark] button::after{left:52%;background:#f4f1e8}
+@media(prefers-reduced-motion:reduce){.flat button::after{transition:none}}
+output{position:absolute;left:0;top:0;font:500 13px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#5b4a3a;opacity:0;pointer-events:none;transition:opacity .18s ease-out;will-change:transform}
+output.on{opacity:1}
+[data-theme=dark] output{color:#c9d3ec}
+.flat output{display:none}
