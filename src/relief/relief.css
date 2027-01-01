@@ -1,0 +1,31 @@
+:root{--ink:#6a6a6a;--ease:cubic-bezier(.23,1,.32,1);color-scheme:light}
+:root[data-dim=true]{--ink:#a8a8ac;color-scheme:dark}
+main[data-torch=true]{--ink:#474747}
+[data-dim=true] main[data-torch=true]{--ink:#a8a8ac}
+[data-dim=true] main[data-torch=true] [data-hot]{--ink:#1c1c1e}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;font-family:'Mona Sans Variable',system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink)}
+main{position:relative;min-height:100dvh;display:grid;place-items:center;padding:24px 12px;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.board{--c:min(calc((100vw - 24px)/4),calc((100dvh - 48px)/5),172px);position:relative;display:grid;grid-template-columns:repeat(4,var(--c));grid-auto-rows:var(--c)}
+.tile{position:relative}
+.tile[data-tile=theme],.tile[data-tile=music],.tile[data-tile=timer]{grid-area:span 2/span 2}
+.tile[data-tile=light],.tile[data-tile=sound]{grid-row:span 2}
+button,[role=slider]{position:absolute;inset:calc(var(--c)*.045);border-radius:calc(var(--c)*.2);background:none;border:0;padding:0;cursor:pointer;outline:0;touch-action:none;-webkit-tap-highlight-color:transparent}
+[role=slider]{cursor:grab}[role=slider]:active{cursor:grabbing}
+[data-locked=true] [aria-disabled]{cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:-5px}
+.skip{inset:auto;width:calc(var(--c)*.42);height:calc(var(--c)*.42);bottom:calc(var(--c)*.3);border-radius:50%}
+.skip::before{content:'';position:absolute;inset:-5px;border-radius:50%}
+.skip[data-side=left]{left:calc(var(--c)*.075)}.skip[data-side=right]{right:calc(var(--c)*.075)}
+.tile p{position:absolute;left:0;right:0;bottom:calc(var(--c)*.115);margin:0;text-align:center;font-size:clamp(11px,calc(var(--c)*.088),15px);line-height:1.2;font-weight:640;letter-spacing:-.005em;pointer-events:none;color:var(--ink);transition:color .2s}
+.time{font-variant-numeric:tabular-nums}
+.count{position:absolute;left:0;top:0;color:#fff;font-size:calc(var(--c)*.125);line-height:1;font-weight:720;font-variant-numeric:tabular-nums;pointer-events:none;will-change:transform}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+/* No WebGL: plain controls that still say what they are. */
+[data-plain] .tile button,[data-plain] [role=slider]{border:1.5px solid currentColor}
+[data-plain] [aria-checked=true]{background:color-mix(in srgb,currentColor 22%,transparent)}
+[data-plain] canvas{visibility:hidden}
+[data-plain][data-dim=true] body{background:#171718}
+[data-plain] .tile :is(button,[role=slider])::after{content:attr(aria-label);color:var(--ink);position:absolute;inset:0;display:grid;place-items:center;font-size:12px;padding:6px}
+@media (forced-colors:active){button,[role=slider]{border:1px solid}}
