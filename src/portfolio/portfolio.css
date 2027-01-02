@@ -1,5 +1,5 @@
-:root { --word: #2f6b4f; --ink: #131316; --soft: #6c6c74; --page: #fff; --line: #ebebee; --lift: #f5f5f6; --string: #e6e6ea; --pen: #0a0a5a; --sheet: #fff; --faint: #dcdce1; --blue: #2b62e3; --pink: #c42a9f; --orange: #b84a0c; --out: cubic-bezier(.2, .8, .2, 1); color-scheme: light }
-:root[data-theme=dark] { --word: #8fcfae; --ink: #f1f1f3; --soft: #95959e; --page: #000; --line: #222225; --lift: #131315; --string: #232327; --pen: #f1f1f3; --sheet: #1d1d20; --faint: #34343a; --blue: #86a8ff; --pink: #f58ad9; --orange: #ff9d66; color-scheme: dark }
+:root { --word: #2f6b4f; --ink: #131316; --soft: #6c6c74; --page: #fff; --line: #ebebee; --lift: #f5f5f6; --string: #e6e6ea; --pen: #0a0a5a; --sheet: #fff; --faint: #dcdce1; --blue: #2b62e3; --pink: #c42a9f; --orange: #b84a0c; --green: #0b7a4b; --out: cubic-bezier(.2, .8, .2, 1); color-scheme: light }
+:root[data-theme=dark] { --word: #8fcfae; --ink: #f1f1f3; --soft: #95959e; --page: #000; --line: #222225; --lift: #131315; --string: #232327; --pen: #f1f1f3; --sheet: #1d1d20; --faint: #34343a; --blue: #86a8ff; --pink: #f58ad9; --orange: #ff9d66; --green: #5fd6a0; color-scheme: dark }
 :root[data-silk=garnet] { --silk: #9e1234; --reel: #9e1234 } :root[data-silk=sapphire] { --silk: #1b3fb8; --reel: #1b3fb8 } :root[data-silk=emerald] { --silk: #08684a; --reel: #08684a } :root[data-silk=tangerine] { --silk: #b83c04; --reel: #c94206 }
 :root[data-theme=dark][data-silk=garnet] { --silk: #f0567a } :root[data-theme=dark][data-silk=sapphire] { --silk: #7d9bff } :root[data-theme=dark][data-silk=emerald] { --silk: #3cc697 } :root[data-theme=dark][data-silk=tangerine] { --silk: #ff8a4c }
 * { box-sizing: border-box; margin: 0 }
@@ -44,7 +44,7 @@ time > span:not(:nth-child(3)) { font-variant-numeric: tabular-nums } time > spa
 .sign { height: clamp(132px, 34vw, 168px); margin: 40px 0 }
 .home .sign { margin: 36px 0 44px }
 .intro { display: grid; gap: 30px } .intro .find { color: var(--soft) } .intro .find a { overflow-wrap: anywhere }
-.home .intro a { font-weight: inherit; background: none; color: var(--tone, var(--ink)); text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; transition: text-decoration-color .2s } .home .intro a:hover { animation: none; text-decoration-color: currentColor } .blue { --tone: var(--blue) } .pink { --tone: var(--pink) } .orange { --tone: var(--orange) }
+.home .intro a { font-weight: inherit; background: none; color: var(--tone, var(--ink)); text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: 3px; transition: text-decoration-color .2s } .home .intro a:hover { animation: none; text-decoration-color: currentColor } .blue { --tone: var(--blue) } .pink { --tone: var(--pink) } .orange { --tone: var(--orange) } .green { --tone: var(--green) }
 
 .quote { margin-top: 64px; position: relative } .quote h2 { font-weight: inherit; color: var(--soft) } .quote figure { margin: 10px 0 0; display: grid; transition: opacity .14s ease-out, transform .14s ease-out } .quote [data-leaving] { opacity: 0; transform: translateY(-4px) }
 .quote figure > div { grid-area: 1 / 1; min-width: 0 } .longest { visibility: hidden } .longest p + p { margin-top: 10px } .quote blockquote { margin: 0 } .quote blockquote, .longest p:first-child { font-size: 22px; line-height: 30px; font-weight: 500; letter-spacing: -.014em } .quote blockquote p, .longest p { text-wrap: balance } .quote blockquote span { white-space: pre-wrap }
@@ -127,3 +127,6 @@ h2 + .rows { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 1
 @media (max-width: 420px) { header nav { gap: 14px; margin-right: 6px } }
 @media (max-width: 360px) { header.col { padding-inline: 16px } header nav { gap: 11px; margin-right: 2px } header nav a { font-size: 14px } .me img, [data-page=home] .me img { width: 38px; height: 38px } }
 [data-sheet] footer .source > * { background: var(--page); border-radius: 12px }
+
+/* The company sits under the role, so a long name never pushes the dates. */
+.row:has(.at) { flex-wrap: wrap; row-gap: 0 } .row .at { flex: 1 0 100%; color: var(--soft) }

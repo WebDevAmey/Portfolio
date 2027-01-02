@@ -7,4 +7,4 @@
 :root[data-tone=sky] { --string: #0a84ff } :root[data-tone=sky][data-silk=match] { --vivid: #0a84ff; --reel: #0a84ff; --silk: #036dd7 } :root[data-tone=sky][data-silk=match][data-theme=dark] { --silk: #0a84ff }
 :root[data-tone=grape] { --string: #8b3dff } :root[data-tone=grape][data-silk=match] { --vivid: #8b3dff; --reel: #8b3dff; --silk: #8a3cfe } :root[data-tone=grape][data-silk=match][data-theme=dark] { --silk: #9a68fe }
 :root[data-tone=berry] { --string: #ff2d92 } :root[data-tone=berry][data-silk=match] { --vivid: #ff2d92; --reel: #ff2d92; --silk: #d70277 } :root[data-tone=berry][data-silk=match][data-theme=dark] { --silk: #ff2d92 }
-:root[data-tone][data-silk=match] { --blue: var(--silk); --pink: var(--silk); --orange: var(--silk) }
+:root[data-tone][data-silk=match] { --blue: var(--silk); --pink: var(--silk); --orange: var(--silk); --green: var(--silk) }

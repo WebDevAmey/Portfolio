@@ -13,16 +13,18 @@ const Title = ({ children, className }: { children: React.ReactNode; className?:
 const out = { target: '_blank', rel: 'noreferrer' }
 
 export function Home({ become, rest }: { become: (id: string) => void; rest: () => void }) {
-  const it = (id: string, text: string, tone: string) => <a className={tone} {...link(`/work#${id}`)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') become(id) }} onPointerLeave={rest} onFocus={() => become(id)} onBlur={rest}>{text}</a>
+  // Projects with a page of their own open on Work. The rest open their code.
+  const it = (id: string, text: string, tone: string) => <a className={tone} {...(projects.some((p) => p.id === id) ? link(`/work#${id}`) : { href: built.find((b) => b.title.toLowerCase() === id)!.href, ...out })} onPointerEnter={(e) => { if (e.pointerType === 'mouse') become(id) }} onPointerLeave={rest} onFocus={() => become(id)} onBlur={rest}>{text}</a>
   return (
     <div className="col home">
       <Title className="hush">Amey Tarmale, developer</Title>
       <div className="sign" aria-hidden="true" />
       <div className="intro">
         <p>I’m Amey, a developer working across interfaces, tools, and AI.</p>
-        <p>I made {it('hoveraui', 'HoveraUI', 'blue')}, a library of 66 React components, each finished down to its motion and keyboard behaviour.</p>
-        <p>I also built {it('ovrt', 'Ovrt', 'pink')}, an AI that runs customer support for Shopify stores and finds the money they lose.</p>
-        <p>My drone planner, {it('flight-deck', 'Flight Deck', 'orange')}, turns an area on a map into a mission you can fly.</p>
+        <p>I built {it('flight-deck', 'Flight Deck', 'orange')}, a drone planner that turns an area on a map into a mission you can fly.</p>
+        <p>{it('researchgraph', 'ResearchGraph', 'pink')} is my AI researcher. It reads the web and academic papers, then checks every quote against its source before writing the report.</p>
+        <p>To learn how databases survive a crash, I wrote {it('minikv', 'minikv', 'green')}. Three servers keep the same data, and if the one in charge dies, another takes over.</p>
+        <p>I also made {it('hoveraui', 'HoveraUI', 'blue')}, a library of 74 React components, each finished down to its motion and keyboard behaviour.</p>
         <p>In between, I rebuild <a {...link('/ui')}>everyday controls</a> to see how good they can feel, and share the code.</p>
         <p className="find">You can find me on <a href={links.x} {...out}>X</a> or email me at <a href={`mailto:${email}`}>{email}</a></p>
       </div>
@@ -90,7 +92,10 @@ export function About() {
       <div className="top"><Title>About</Title><p>A developer in Navi Mumbai. I like small details, honest numbers and things that move the way you expect.</p></div>
       <section aria-labelledby="exp-h">
         <h2 id="exp-h" data-stop>Experience</h2>
-        <ul className="rows"><li className="row still" data-stop><b>Freelance developer</b><small>2025 to now</small></li></ul>
+        <ul className="rows">
+          <li className="row still" data-stop><b>Co-founder</b><small>Jan 2026 to present</small><span className="at">Hovera Digital Technologies Private Limited</span></li>
+          <li className="row still" data-stop><b>Freelance developer</b><small>2025 to present</small></li>
+        </ul>
         <p className="note after">I work with {tools}.</p>
       </section>
       <section aria-labelledby="write-h"><h2 id="write-h" data-stop>Writing</h2><List rows={written} more={{ title: 'All posts', note: 'Medium', href: links.medium }} /></section>
